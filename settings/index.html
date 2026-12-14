@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/homey.js" data-origin="settings"></script>
+  <script src="./settings.js" defer></script>
+  <style>
+    #zones label { display: block; padding-block: .4rem; }
+    #zones input { margin-inline-end: .6rem; }
+    #history { padding-inline-start: 1.25rem; }
+    #history li { padding-block: .2rem; }
+    #diagnostics { white-space: pre-line; overflow-wrap: anywhere; }
+    section { margin-block: 1.5rem; }
+  </style>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title">Occupancy Sensor</h1>
+  </header>
+  <form id="config">
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend">Monitored zones</legend>
+      <p>Select the Homey zones that count toward occupancy.</p>
+      <div id="zones"></div>
+    </fieldset>
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend">Automatic home modes</legend>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="awayMinutes">Day inactivity before Away (minutes)</label>
+        <input class="homey-form-input" id="awayMinutes" type="number" value="120" min="1" max="43200" required>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="nightMinutes">Night inactivity before Night (minutes)</label>
+        <input class="homey-form-input" id="nightMinutes" type="number" value="120" min="1" max="43200" required>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="vacationMinutes">Inactivity before Vacation (minutes)</label>
+        <input class="homey-form-input" id="vacationMinutes" type="number" value="1440" min="1" max="43200" required>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="nightStart">Night starts (Homey local time)</label>
+        <input class="homey-form-input" id="nightStart" type="time" value="22:00" required>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="nightEnd">Night ends (Homey local time)</label>
+        <input class="homey-form-input" id="nightEnd" type="time" value="06:00" required>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="nightActivityMinutes">Continuous activity to leave Night (minutes)</label>
+        <input class="homey-form-input" id="nightActivityMinutes" type="number" value="5" min="0" max="43200" required>
+      </div>
+    </fieldset>
+    <button class="homey-button-primary-full" type="submit" id="save" disabled>Save settings</button>
+    <p id="status" role="status"></p>
+  </form>
+  <section aria-labelledby="diagnostics-title">
+    <h2 id="diagnostics-title">Diagnostics</h2>
+    <p id="diagnostics">Waiting for Homey zone data…</p>
+  </section>
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Home mode history</h2>
+    <p id="empty-history">No changes recorded.</p>
+    <ol id="history"></ol>
+  </section>
+</body>
+</html>

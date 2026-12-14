@@ -1,0 +1,40 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Home mode",
+    "sv": "Husläge"
+  },
+  "values": [
+    {
+      "id": "Home",
+      "title": {
+        "en": "Home",
+        "sv": "Hemma"
+      }
+    },
+    {
+      "id": "Away",
+      "title": {
+        "en": "Away",
+        "sv": "Borta"
+      }
+    },
+    {
+      "id": "Night",
+      "title": {
+        "en": "Night",
+        "sv": "Natt"
+      }
+    },
+    {
+      "id": "Vacation",
+      "title": {
+        "en": "Vacation",
+        "sv": "Semester"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

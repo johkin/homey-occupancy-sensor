@@ -1,0 +1,50 @@
+{
+  "title": {
+    "en": "Home mode is",
+    "sv": "Husläget är"
+  },
+  "titleFormatted": {
+    "en": "Home mode is [[mode]]",
+    "sv": "Husläget är [[mode]]"
+  },
+  "args": [
+    {
+      "name": "mode",
+      "type": "dropdown",
+      "title": {
+        "en": "Mode",
+        "sv": "Husläge"
+      },
+      "values": [
+        {
+          "id": "Home",
+          "label": {
+            "en": "Home",
+            "sv": "Hemma"
+          }
+        },
+        {
+          "id": "Away",
+          "label": {
+            "en": "Away",
+            "sv": "Borta"
+          }
+        },
+        {
+          "id": "Night",
+          "label": {
+            "en": "Night",
+            "sv": "Natt"
+          }
+        },
+        {
+          "id": "Vacation",
+          "label": {
+            "en": "Vacation",
+            "sv": "Semester"
+          }
+        }
+      ]
+    }
+  ]
+}

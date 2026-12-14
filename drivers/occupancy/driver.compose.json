@@ -1,0 +1,33 @@
+{
+  "name": {
+    "en": "Occupancy Sensor",
+    "sv": "Occupancy Sensor"
+  },
+  "class": "sensor",
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [],
+  "capabilities": [
+    "occupancy_status",
+    "house_mode"
+  ],
+  "images": {
+    "small": "/drivers/occupancy/assets/images/small.png",
+    "large": "/drivers/occupancy/assets/images/large.png",
+    "xlarge": "/drivers/occupancy/assets/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Occupancy",
+    "sv": "Närvaro"
+  },
+  "values": [
+    {
+      "id": "occupied",
+      "title": {
+        "en": "Occupied",
+        "sv": "Närvaro"
+      }
+    },
+    {
+      "id": "inactive",
+      "title": {
+        "en": "Inactive",
+        "sv": "Inaktiv"
+      }
+    },
+    {
+      "id": "unknown",
+      "title": {
+        "en": "Unknown",
+        "sv": "Okänd"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

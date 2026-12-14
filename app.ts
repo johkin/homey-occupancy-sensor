@@ -1,0 +1,264 @@
+import Homey from 'homey';
+import { HomeyAPI } from 'homey-api';
+import { Config, defaults, isNight, MINUTE, Mode } from './src/config';
+import { FlowManager } from './src/flow-manager';
+import { change, evaluate } from './src/mode';
+import { idleMinutes, initialOccupancy, observe } from './src/occupancy';
+import { Scheduler } from './src/scheduler';
+import { CONFIG_KEY, SettingsStore, State } from './src/settings-store';
+import { combineZones, readZone, Zone, zonePath } from './src/zone-manager';
+
+interface ZoneApi {
+  zones: {
+    connect(): Promise<void>;
+    disconnect(): Promise<void>;
+    isConnected(): boolean;
+    getZones(options: { $cache: false }): Promise<Record<string, unknown>>;
+    on(event: string, callback: (value: unknown) => void): void;
+  };
+  destroy(): void;
+}
+
+const REFRESH_INTERVAL = 5 * MINUTE;
+const ZONE_EVENTS = ['zone.create', 'zone.update', 'zone.delete'] as const;
+
+class OccupancyApp extends Homey.App {
+  private store!: SettingsStore;
+  private config: Config = defaults;
+  private state!: State;
+  private flows!: FlowManager;
+  private api?: ZoneApi;
+  private zones = new Map<string, Zone>();
+  private scheduler = new Scheduler();
+  private pending = Promise.resolve();
+  private devices = new Set<Homey.Device>();
+  private durations: number[] = [];
+  private networkError: string | null = null;
+  private settingsError: string | null = null;
+  private lastSync: number | null = null;
+  private ready = false;
+  private stopped = false;
+
+  async onInit(): Promise<void> {
+    this.store = new SettingsStore(this.homey.settings);
+    this.readConfig();
+    this.state = this.store.load(Date.now());
+    this.flows = new FlowManager(this.homey.flow, error => this.error(error));
+    await this.flows.init({
+      mode: () => this.state.house.mode,
+      setMode: mode => this.setMode(mode),
+      activity: () => this.registerActivity(),
+      resume: () => this.resume(),
+      update: () => this.run(async () => {
+        await this.loadDurations();
+        await this.apply();
+      }),
+    });
+    this.homey.settings.on('set', key => {
+      if (key === CONFIG_KEY) this.run(async () => {
+        this.readConfig();
+        await this.apply();
+      });
+    });
+    this.run(async () => {
+      await this.loadDurations();
+      await this.refresh();
+    });
+  }
+
+  async onUninit(): Promise<void> {
+    this.stopped = true;
+    this.scheduler.stop();
+    await this.api?.zones.disconnect().catch(error => this.error(error));
+    this.api?.destroy();
+  }
+
+  attach(device: Homey.Device): void {
+    this.devices.add(device);
+    if (this.state) this.run(() => this.updateDevice(device));
+  }
+
+  detach(device: Homey.Device): void {
+    this.devices.delete(device);
+  }
+
+  private enqueue(operation: () => Promise<void>): Promise<void> {
+    const result = this.pending.then(async () => {
+      if (!this.stopped) await operation();
+    });
+    this.pending = result.catch(error => this.error(error));
+    return result;
+  }
+
+  private run(operation: () => Promise<void>): void {
+    void this.enqueue(operation).catch(() => undefined);
+  }
+
+  private async loadDurations(): Promise<void> {
+    try {
+      this.durations = await this.flows.durations();
+    } catch (error) {
+      this.error('Could not read inactivity Flow arguments', error);
+    }
+  }
+
+  private async connect(): Promise<ZoneApi> {
+    if (!this.api) {
+      const api: ZoneApi = await HomeyAPI.createAppAPI({ homey: this.homey });
+      this.api = api;
+      for (const event of ZONE_EVENTS) {
+        api.zones.on(event, value => {
+          const zone = readZone(value);
+          const id = (value as { id?: unknown } | null)?.id;
+          const receivedAt = Date.now();
+          this.run(async () => {
+            if (!this.ready || typeof id !== 'string') return;
+            if (event === 'zone.delete') this.zones.delete(id);
+            else if (zone) {
+              const current = this.zones.get(id);
+              if (current?.changedAt != null && zone.changedAt !== null && current.changedAt > zone.changedAt) return;
+              if (current && current.active !== zone.active && zone.changedAt === null) zone.changedAt = receivedAt;
+              this.zones.set(id, zone);
+            } else {
+              await this.refresh();
+              return;
+            }
+            await this.apply();
+          });
+        });
+      }
+    }
+    if (!this.api.zones.isConnected()) await this.api.zones.connect();
+    return this.api;
+  }
+
+  private async refresh(): Promise<void> {
+    try {
+      const api = await this.connect();
+      const zones = await api.zones.getZones({ $cache: false });
+      this.zones = new Map(Object.values(zones).map(readZone)
+        .filter((zone): zone is Zone => zone !== null).map(zone => [zone.id, zone]));
+      this.ready = true;
+      this.networkError = null;
+      this.lastSync = Date.now();
+    } catch (error) {
+      this.ready = false;
+      this.networkError = String(error);
+      this.error('Could not refresh Homey zones', error);
+    }
+    await this.apply();
+  }
+
+  private readConfig(): void {
+    try {
+      this.config = this.store.config();
+      this.settingsError = null;
+    } catch (error) {
+      this.settingsError = String(error);
+    }
+  }
+
+  private setMode(mode: Mode): Promise<void> {
+    return this.enqueue(() => this.apply({ manualMode: mode }));
+  }
+
+  private registerActivity(): Promise<void> {
+    return this.enqueue(() => this.apply({ pulse: true }));
+  }
+
+  private resume(): Promise<void> {
+    return this.enqueue(() => this.apply({ resume: true }));
+  }
+
+  private async apply(command: { manualMode?: Mode; pulse?: boolean; resume?: boolean } = {}): Promise<void> {
+    if (this.stopped) return;
+    const now = Date.now();
+    const previous = this.state;
+    const sourcesKnown = this.ready && this.api?.zones.isConnected() === true;
+    const zoneKey = JSON.stringify(this.config.zoneIds);
+    const changedSelection = zoneKey !== previous.zoneKey;
+    const observedSince = changedSelection ? now : previous.observedSince;
+    let occupancy = changedSelection ? { ...initialOccupancy, lastActivity: previous.occupancy.lastActivity }
+      : previous.occupancy;
+    if (sourcesKnown) {
+      const fallback = occupancy.inactiveSince ?? now;
+      const signal = combineZones(this.zones, this.config.zoneIds, now, fallback);
+      // A new selection cannot inherit inactivity from before it was selected.
+      if (signal.changedAt !== null) signal.changedAt = Math.max(observedSince, signal.changedAt);
+      occupancy = observe(occupancy, signal, now);
+    }
+    if (command.pulse) {
+      occupancy = { ...occupancy, lastActivity: now,
+        inactiveSince: sourcesKnown && occupancy.active === false ? now : null };
+    }
+
+    const localTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: this.homey.clock.getTimezone(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).format(now);
+    let house = previous.house;
+    if (command.manualMode) house = change({ ...house, manual: true }, command.manualMode, 'manual', now);
+    else {
+      if (command.resume) house = { ...house, manual: false };
+      if (sourcesKnown || command.pulse) {
+        const knownOccupancy = sourcesKnown ? occupancy : { ...initialOccupancy, lastActivity: occupancy.lastActivity };
+        house = evaluate(house, knownOccupancy, this.config, isNight(localTime, this.config), now, command.pulse);
+      }
+    }
+
+    const idle = occupancy.inactiveSince;
+    const fired = new Set(idle !== null && idle === previous.occupancy.inactiveSince && !command.pulse
+      ? previous.fired : []);
+    const reached = sourcesKnown && idle !== null
+      ? this.durations.filter(minutes => now >= idle + minutes * MINUTE && !fired.has(minutes)) : [];
+    for (const minutes of reached) fired.add(minutes);
+    const state: State = { version: 1, zoneKey, observedSince, occupancy, house, fired: [...fired] };
+    const deadlines: number[] = [];
+    if (sourcesKnown && idle !== null) {
+      const { awayMinutes, nightMinutes, vacationMinutes } = this.config;
+      deadlines.push(...[awayMinutes, nightMinutes, vacationMinutes, ...this.durations]
+        .map(minutes => idle + minutes * MINUTE));
+    }
+    if (sourcesKnown && occupancy.activeSince !== null) {
+      deadlines.push(occupancy.activeSince + this.config.nightActivityMinutes * MINUTE);
+    }
+    this.scheduler.arm(now, deadlines, () => this.run(async () => {
+      if (!this.ready || !this.api?.zones.isConnected() || (this.lastSync ?? 0) + REFRESH_INTERVAL <= Date.now()) {
+        await this.loadDurations();
+        await this.refresh();
+      } else {
+        await this.apply();
+      }
+    }));
+
+    if (JSON.stringify(previous) !== JSON.stringify(state)) this.store.save(state);
+    this.state = state;
+    this.store.diagnostics({
+      ready: sourcesKnown,
+      networkError: this.networkError,
+      settingsError: this.settingsError,
+      lastSync: this.lastSync,
+      zones: Array.from(this.zones.values(), zone => ({ ...zone, path: zonePath(zone, this.zones) }))
+        .sort((a, b) => a.path.localeCompare(b.path)),
+      missingZoneIds: this.config.zoneIds.filter(id => !this.zones.has(id)),
+      occupancy: sourcesKnown ? occupancy : { ...initialOccupancy, lastActivity: occupancy.lastActivity },
+      inactivityMinutes: sourcesKnown ? Math.floor(idleMinutes(occupancy, now)) : null,
+      localTime,
+      house,
+    });
+    this.flows.publish(previous, state, now, sourcesKnown, command.pulse === true, reached);
+    await Promise.all([...this.devices].map(device => this.updateDevice(device)));
+  }
+
+  private async updateDevice(device: Homey.Device): Promise<void> {
+    const active = this.ready && this.api?.zones.isConnected() ? this.state.occupancy.active : null;
+    const status = active === null ? 'unknown' : active ? 'occupied' : 'inactive';
+    const values = { occupancy_status: status, house_mode: this.state.house.mode };
+    for (const [capability, value] of Object.entries(values)) {
+      if (device.getCapabilityValue(capability) !== value) {
+        await device.setCapabilityValue(capability, value).catch(error => this.error(error));
+      }
+    }
+  }
+}
+
+export = OccupancyApp;

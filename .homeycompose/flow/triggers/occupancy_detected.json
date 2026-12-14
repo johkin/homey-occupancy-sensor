@@ -1,0 +1,62 @@
+{
+  "title": {
+    "en": "Occupancy detected",
+    "sv": "Närvaro upptäcktes"
+  },
+  "tokens": [
+    {
+      "name": "mode",
+      "type": "string",
+      "title": {
+        "en": "Home mode",
+        "sv": "Husläge"
+      },
+      "example": "Home"
+    },
+    {
+      "name": "previous_mode",
+      "type": "string",
+      "title": {
+        "en": "Previous home mode",
+        "sv": "Föregående husläge"
+      },
+      "example": "Away"
+    },
+    {
+      "name": "last_activity",
+      "type": "string",
+      "title": {
+        "en": "Last activity (ISO 8601)",
+        "sv": "Senaste aktivitet (ISO 8601)"
+      },
+      "example": "2026-01-01T10:00:00Z"
+    },
+    {
+      "name": "inactivity_minutes",
+      "type": "number",
+      "title": {
+        "en": "Inactivity in minutes",
+        "sv": "Inaktivitet i minuter"
+      },
+      "example": 120
+    },
+    {
+      "name": "occupied",
+      "type": "boolean",
+      "title": {
+        "en": "Occupied",
+        "sv": "Närvaro"
+      },
+      "example": false
+    },
+    {
+      "name": "occupancy_known",
+      "type": "boolean",
+      "title": {
+        "en": "Occupancy known",
+        "sv": "Närvarostatus känd"
+      },
+      "example": true
+    }
+  ]
+}

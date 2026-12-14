@@ -1,0 +1,1 @@
+Use activity in selected Homey zones to track occupancy and switch between Home, Away, Night and Vacation. Choose the zones and timing in App Settings. Use Flow cards to react to changes, register activity or override the current home mode.
