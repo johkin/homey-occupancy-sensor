@@ -5,7 +5,7 @@ export interface ModeChange {
   previous: Mode;
   mode: Mode;
   at: number;
-  reason: 'manual' | 'activity' | 'day-inactivity' | 'night-inactivity' | 'extended-inactivity';
+  reason: 'manual' | 'activity' | 'registered-activity' | 'day-inactivity' | 'night-inactivity' | 'extended-inactivity';
 }
 
 export interface House {
@@ -31,7 +31,7 @@ export function evaluate(house: House, occupancy: Occupancy, config: Config, nig
         return house;
       }
     }
-    return change(house, 'Home', 'activity', now);
+    return change(house, 'Home', activityPulse ? 'registered-activity' : 'activity', now);
   }
   if (occupancy.inactiveSince === null) return house;
 

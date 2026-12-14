@@ -13,6 +13,8 @@ Minst en aktiv vald zon ger närvaro. När alla valda zoner blir inaktiva börja
 
 **Set home mode** låser automatiska lägesbyten tills **Resume automatic mode management** körs, även över en omstart. Närvaromätning och inaktivitetskort fortsätter under överstyrningen. Appinställningarna visar anslutningsstatus, senaste aktivitet och de 100 senaste huslägesbytena.
 
+Vid varje huslägesbyte visar Homeys Timeline det nya läget och källan. Källan kan vara zonaktivitet, inaktivitet dagtid eller nattetid, långvarig inaktivitet, ett manuellt läge satt via Flow eller aktivitet registrerad via Flow.
+
 ## Flow-kort
 
 | Typ | Kort |

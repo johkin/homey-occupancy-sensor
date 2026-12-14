@@ -1,0 +1,13 @@
+{
+  "timeline": {
+    "modeChanged": "Husläget ändrades till **__mode__** (__source__).",
+    "sources": {
+      "manual": "manuell överstyrning via Flow",
+      "activity": "zonaktivitet",
+      "registered-activity": "aktivitet registrerad via Flow",
+      "day-inactivity": "inaktivitet dagtid",
+      "night-inactivity": "inaktivitet under nattperioden",
+      "extended-inactivity": "långvarig inaktivitet"
+    }
+  }
+}

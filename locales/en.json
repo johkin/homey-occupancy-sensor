@@ -1,0 +1,13 @@
+{
+  "timeline": {
+    "modeChanged": "Home mode changed to **__mode__** (__source__).",
+    "sources": {
+      "manual": "manual override via Flow",
+      "activity": "zone activity",
+      "registered-activity": "activity registered via Flow",
+      "day-inactivity": "daytime inactivity",
+      "night-inactivity": "nighttime inactivity",
+      "extended-inactivity": "extended inactivity"
+    }
+  }
+}

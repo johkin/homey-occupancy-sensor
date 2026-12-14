@@ -2,7 +2,7 @@ import Homey from 'homey';
 import { HomeyAPI } from 'homey-api';
 import { Config, defaults, isNight, MINUTE, Mode } from './src/config';
 import { FlowManager } from './src/flow-manager';
-import { change, evaluate } from './src/mode';
+import { change, evaluate, type ModeChange } from './src/mode';
 import { idleMinutes, initialOccupancy, observe } from './src/occupancy';
 import { Scheduler } from './src/scheduler';
 import { CONFIG_KEY, SettingsStore, State } from './src/settings-store';
@@ -246,7 +246,21 @@ class OccupancyApp extends Homey.App {
       house,
     });
     this.flows.publish(previous, state, now, sourcesKnown, command.pulse === true, reached);
+    if (house.mode !== previous.house.mode) {
+      const transition = house.history.at(-1);
+      if (transition) void this.notifyModeChange(transition);
+    }
     await Promise.all([...this.devices].map(device => this.updateDevice(device)));
+  }
+
+  private async notifyModeChange(transition: ModeChange): Promise<void> {
+    try {
+      const source = this.homey.__(`timeline.sources.${transition.reason}`);
+      const excerpt = this.homey.__('timeline.modeChanged', { mode: transition.mode, source });
+      await this.homey.notifications.createNotification({ excerpt });
+    } catch (error) {
+      this.error('Could not write home mode change to Timeline', error);
+    }
   }
 
   private async updateDevice(device: Homey.Device): Promise<void> {

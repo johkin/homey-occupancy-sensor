@@ -10,6 +10,7 @@ flowchart LR
   M --> A
   A --> F[Flow-kort och globala taggar]
   A --> D[Virtuell enhet]
+  A --> N[Homey Timeline]
 ```
 
 ## Verifierat API-underlag
@@ -26,6 +27,8 @@ flowchart LR
 - `src/mode.ts` utvärderar husläget från närvaro, utvärderingstid, tidsperiod, inställningar och manuellt lås. Domänmodulerna importerar varken Homey SDK eller Web API.
 - `app.ts` äger adapter och seriell kö för zonhändelser, Flow-åtgärder, konfigurationsbyten och schemalagda omvärderingar. `src/scheduler.ts` väcker appen vid nästa gräns eller minutskifte för att följa Homeys lokala tid, inklusive sommartid.
 - `src/settings-store.ts` använder ett versionsmärkt tillståndsdokument i Homeys persistenta applagring. Ett lägesbyte, dess tidsstämpel och historikpost sparas tillsammans. `src/flow-manager.ts` publicerar ögonblicksbilder, matchar Flow-argument och exponerar globala taggar. Enheten speglar appens tillstånd, oberoende av var den placeras.
+
+- Appen använder SDK:ns `ManagerNotifications.createNotification` för att skriva lägesbyten till Homeys Timeline efter att tillståndet sparats. Källan kommer från lägesbytets historikpost. Vid ett leveransfel loggas felet, medan Flow-utlösare och enhetsuppdateringar fortsätter. [ManagerNotifications](https://apps-sdk-v3.developer.homey.app/ManagerNotifications.html#createNotification)
 
 ## Begränsningar och publicering
 

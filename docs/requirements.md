@@ -30,3 +30,4 @@ Night lämnas efter fem minuters sammanhängande zonaktivitet under nattperioden
 - **Occupancy changed** körs när appen observerar en ny känd närvarostatus. Okänd status exponeras i den virtuella enheten och taggarna. **Occupancy detected** körs vid övergång till aktiv närvaro och för **Register activity**. Vid en manuell puls representerar närvarotaggarna fortfarande zonernas status.
 - Spara husläge, överstyrning, kända närvarotider och nådda inaktivitetsgränser. Vid återupptagen automatik bedöms aktuella zoner, klockslag och tidsgränser omedelbart.
 - Visa de 100 senaste faktiska lägesbytena med tid, föregående och nytt läge samt orsak. Visa även tillgängliga och saknade zoner, senaste lyckade avläsning, fel och aktuell närvarostatus.
+- Skriv en post i Homeys Timeline vid varje faktiskt huslägesbyte med det nya läget och den utlösande källan. Skilj på zonaktivitet, inaktivitetsregler, manuellt läge satt via Flow och aktivitet registrerad via Flow.

@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { registerHooks } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { createRequire, registerHooks } from 'node:module';
 import { setImmediate } from 'node:timers/promises';
 import { URL } from 'node:url';
 import { test } from 'node:test';
-import { HomeyAPI } from 'homey-api';
 import { MINUTE } from '../.homeybuild/src/config.js';
 
 test('Homey wiring handles zone events, Flow arguments, virtual status, override and restart', async t => {
+  const appRequire = createRequire(new URL('../.homeybuild/app.js', import.meta.url));
+  const { HomeyAPI } = appRequire('homey-api');
   const mockSdk = new URL('./fixtures/homey.mjs', import.meta.url).href;
   const hooks = registerHooks({
     resolve(specifier, context, next) {
@@ -45,6 +47,20 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
   const cards = new Map();
   const fired = [];
   const tags = new Map();
+  const timeline = [];
+  const errors = [];
+  let notificationFails = false;
+  const notifications = {
+    createNotification: async ({ excerpt }) => {
+      if (notificationFails) throw new Error('Timeline unavailable');
+      timeline.push(excerpt);
+    },
+  };
+  const strings = JSON.parse(readFileSync(new URL('../locales/sv.json', import.meta.url), 'utf8'));
+  function translate(path, tags = {}) {
+    const message = path.split('.').reduce((value, key) => value[key], strings);
+    return message.replace(/__(\w+)__/g, (_, key) => tags[key]);
+  }
   function getCard(id) {
     if (!cards.has(id)) {
       const card = new EventEmitter();
@@ -62,10 +78,11 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
   };
   async function start() {
     const app = new App();
-    app.error = error => assert.fail(String(error));
-    app.homey = { settings, flow, clock: { getTimezone: () => 'UTC' } };
+    app.error = (...args) => errors.push(args);
+    app.homey = { settings, flow, notifications, __: translate, clock: { getTimezone: () => 'UTC' } };
     await app.onInit();
     await setImmediate();
+    assert.deepEqual(errors, []);
     return app;
   }
 
@@ -78,6 +95,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     });
     await setImmediate();
     assert.equal(device.get('occupancy_status'), 'occupied');
+    assert.deepEqual(timeline, []);
 
     zoneUpdate(false);
     await setImmediate();
@@ -85,6 +103,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     zoneUpdate(false);
     await setImmediate();
     assert.equal(device.get('house_mode'), 'Away');
+    assert.deepEqual(timeline, ['Husläget ändrades till **Away** (inaktivitet dagtid).']);
     assert.equal(tags.get('previous_mode'), 'Home');
     assert.equal(fired.filter(event => event.id === 'no_activity').length, 1);
     assert.deepEqual(fired.find(event => event.id === 'no_activity')?.state, { minutes: 1 });
@@ -92,8 +111,11 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     assert.equal(await getCard('mode_changed_to').run({ mode: 'Away' }, { mode: 'Away' }), true);
 
     await getCard('set_mode').run({ mode: 'Night' });
+    await getCard('set_mode').run({ mode: 'Night' });
     await app.onUninit();
     app = await start();
+    assert.equal(timeline.length, 2);
+    assert.equal(timeline.at(-1), 'Husläget ändrades till **Night** (manuell överstyrning via Flow).');
     assert.equal(fired.filter(event => event.id === 'no_activity').length, 1);
     assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
 
@@ -104,6 +126,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     await getCard('resume_automatic').run();
     await setImmediate();
     assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+    assert.equal(timeline.at(-1), 'Husläget ändrades till **Home** (zonaktivitet).');
 
     zoneUpdate(false);
     await setImmediate();
@@ -112,6 +135,21 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     await setImmediate();
     assert.equal(data.get('occupancyState').occupancy.inactiveSince, now);
     assert.equal(fired.at(-1)?.id, 'occupancy_detected');
+    assert.equal(timeline.length, 3);
+
+    now += 2 * MINUTE;
+    zoneUpdate(false);
+    await setImmediate();
+    await getCard('register_activity').run();
+    assert.equal(timeline.at(-1), 'Husläget ändrades till **Home** (aktivitet registrerad via Flow).');
+
+    assert.deepEqual(errors, []);
+    notificationFails = true;
+    await getCard('set_mode').run({ mode: 'Vacation' });
+    await setImmediate();
+    assert.equal(errors[0]?.[0], 'Could not write home mode change to Timeline');
+    assert.equal(await getCard('mode_is').run({ mode: 'Vacation' }), true);
+    assert.equal(fired.filter(event => event.id === 'mode_changed').at(-1)?.tokens.mode, 'Vacation');
   } finally {
     await app.onUninit();
   }
