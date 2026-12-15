@@ -8,6 +8,8 @@
   <style>
     #zones label { display: block; padding-block: .4rem; }
     #zones input { margin-inline-end: .6rem; }
+    #vacationHours { width: 100%; }
+    .vacation-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
     #history { padding-inline-start: 1.25rem; }
     #history li { padding-block: .2rem; }
     #diagnostics { white-space: pre-line; overflow-wrap: anywhere; }
@@ -35,8 +37,14 @@
         <input class="homey-form-input" id="nightMinutes" type="number" value="120" min="1" max="43200" required>
       </div>
       <div class="homey-form-group">
-        <label class="homey-form-label" for="vacationMinutes">Inactivity before Vacation (minutes)</label>
-        <input class="homey-form-input" id="vacationMinutes" type="number" value="1440" min="1" max="43200" required>
+        <label class="homey-form-label" for="vacationHours">Inactivity before Vacation (hours)</label>
+        <input id="vacationHours" type="range" min="1" max="720" step="1" value="24" aria-valuetext="24 h">
+        <output id="vacationDuration" for="vacationHours">24 h</output>
+        <div class="vacation-presets" role="group" aria-label="Vacation shortcuts">
+          <button type="button" class="homey-button-secondary" data-vacation-hours="24">24 h</button>
+          <button type="button" class="homey-button-secondary" data-vacation-hours="48">48 h</button>
+          <button type="button" class="homey-button-secondary" data-vacation-hours="72">72 h</button>
+        </div>
       </div>
       <div class="homey-form-group">
         <label class="homey-form-label" for="nightStart">Night starts (Homey local time)</label>

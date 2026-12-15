@@ -1,12 +1,37 @@
 /* exported onHomeyReady */
 function onHomeyReady(Homey) {
-  const fields = ['awayMinutes', 'nightMinutes', 'vacationMinutes', 'nightStart', 'nightEnd'];
+  const fields = ['awayMinutes', 'nightMinutes', 'nightStart', 'nightEnd'];
   const form = document.getElementById('config');
   const zoneList = document.getElementById('zones');
   const status = document.getElementById('status');
   const save = document.getElementById('save');
+  const vacationHours = document.getElementById('vacationHours');
+  const vacationDuration = document.getElementById('vacationDuration');
+  const minutesPerHour = 60;
+  let vacationMinutes = vacationHours.valueAsNumber * minutesPerHour;
   let selected = new Set();
   let zonesSignature = '';
+
+  function showVacationDuration() {
+    const hours = Math.floor(vacationMinutes / minutesPerHour);
+    const minutes = vacationMinutes % minutesPerHour;
+    const label = [hours ? `${hours} h` : '', minutes ? `${minutes} min` : ''].filter(Boolean).join(' ');
+    vacationDuration.textContent = label;
+    vacationHours.setAttribute('aria-valuetext', label);
+  }
+
+  function selectVacationHours(hours) {
+    vacationMinutes = hours * minutesPerHour;
+    showVacationDuration();
+  }
+
+  vacationHours.addEventListener('input', () => selectVacationHours(vacationHours.valueAsNumber));
+  for (const preset of document.querySelectorAll('[data-vacation-hours]')) {
+    preset.addEventListener('click', () => {
+      vacationHours.value = preset.dataset.vacationHours;
+      selectVacationHours(vacationHours.valueAsNumber);
+    });
+  }
 
   function formatTime(value) {
     return value == null ? '—' : new Date(value).toLocaleString();
@@ -67,7 +92,7 @@ function onHomeyReady(Homey) {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const config = { zoneIds: [...selected] };
+    const config = { zoneIds: [...selected], vacationMinutes };
     for (const key of fields) {
       const input = document.getElementById(key);
       config[key] = input.type === 'number' ? input.valueAsNumber : input.value;
@@ -88,6 +113,12 @@ function onHomeyReady(Homey) {
     if (error) status.textContent = String(error);
     else {
       selected = new Set(config?.zoneIds ?? []);
+      if (Number.isInteger(config?.vacationMinutes) && config.vacationMinutes > 0) {
+        // Moving the thumb to the nearest hour must not round the saved delay.
+        vacationMinutes = config.vacationMinutes;
+        vacationHours.value = String(Math.max(1, Math.round(vacationMinutes / minutesPerHour)));
+      }
+      showVacationDuration();
       for (const key of fields) {
         if (config?.[key] != null) document.getElementById(key).value = config[key];
       }
