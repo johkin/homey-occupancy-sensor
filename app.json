@@ -493,13 +493,6 @@
       },
       {
         "title": {
-          "en": "Evaluate home mode now",
-          "sv": "Utvärdera husläget nu"
-        },
-        "id": "resume_automatic"
-      },
-      {
-        "title": {
           "en": "Set home mode",
           "sv": "Ställ in husläge"
         },

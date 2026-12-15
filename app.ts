@@ -53,7 +53,6 @@ class OccupancyApp extends Homey.App {
       mode: () => this.state.house.mode,
       setMode: mode => this.setMode(mode),
       activity: () => this.registerActivity(),
-      reevaluate: () => this.enqueue(() => this.apply()),
       update: () => this.run(async () => {
         await this.loadDurations();
         await this.apply();

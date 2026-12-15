@@ -137,7 +137,6 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
     assert.equal(tags.get('occupied'), true);
     assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
     await getCard('register_activity').run();
-    await getCard('resume_automatic').run();
     assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
     now = Date.UTC(2026, 0, 2, 6);
     zoneUpdate(true);

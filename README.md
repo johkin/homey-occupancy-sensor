@@ -11,7 +11,7 @@ Occupancy Sensor använder Homeys inbyggda zonaktivitet för att följa närvaro
 
 Minst en aktiv vald zon ger närvaro. När alla valda zoner blir inaktiva börjar inaktivitetstiden räknas. Standardvärdena är två timmars inaktivitet för Away dagtid eller Night under nattperioden, och 24 timmar för Vacation. Nattperioden är 22.00–06.00 enligt Homeys tidszon. Om husläget redan är Night behålls det trots aktivitet fram till morgontiden. Är en vald zon då aktiv växlar appen till Home utan att vänta på ny rörelse. Annars väntar den på aktivitet. Lång inaktivitet kan fortfarande ge Vacation. Morgontiden och inaktivitetsgränserna kan ändras i appinställningarna. Semestergränsen väljs i timmar, med snabbval för 24, 48 och 72 timmar. Äldre minutvärden bevaras tills reglaget eller ett snabbval ändras.
 
-Välj husläge på enheten eller med **Set home mode** i ett Flow. Automatiken fortsätter efter valet. Du kan till exempel välja **Night** kl. 21.00 och röra dig hemma fram till morgontiden kl. 06.00. **Evaluate home mode now** omvärderar husläget direkt och behåller samma Flow-ID som det tidigare kortet **Resume automatic mode management**. Appinställningarna visar anslutningsstatus, senaste aktivitet och de 100 senaste huslägesbytena.
+Välj husläge på enheten eller med **Set home mode** i ett Flow. Automatiken fortsätter efter valet. Du kan till exempel välja **Night** kl. 21.00 och röra dig hemma fram till morgontiden kl. 06.00. Appinställningarna visar anslutningsstatus, senaste aktivitet och de 100 senaste huslägesbytena.
 
 På den virtuella enheten visar **Senaste lägesbyte** det senaste bytet med lokal tid och orsak. Hela listan med upp till 100 byten finns kvar i appinställningarna. Vid varje huslägesbyte visar Homeys Timeline det nya läget och källan. Källan kan vara zonaktivitet, inaktivitet dagtid eller nattetid, långvarig inaktivitet, ett läge valt på enheten eller via Flow eller aktivitet registrerad via Flow.
 
@@ -27,7 +27,6 @@ På den virtuella enheten visar **Senaste lägesbyte** det senaste bytet med lok
 | Och | Home mode is |
 | Då | Set home mode |
 | Då | Register activity |
-| Då | Evaluate home mode now |
 
 Korten har också svenska namn i Homey. Globala Flow-taggar och utlösarkortens taggar exponerar aktuellt läge, föregående läge, senaste kända aktivitet i ISO 8601, hela inaktiva minuter, närvaro och om närvarostatusen är känd. Kontrollera taggen för känd närvarostatus när ett Flow ska skilja okänd status från inaktivitet.
 

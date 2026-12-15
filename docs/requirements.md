@@ -27,8 +27,8 @@ När huset redan är i Night behålls läget fram till morgontiden oavsett zonak
 
 ## Flow, historik och återstart
 
-- Den virtuella enheten och **Set home mode** kan sätta ett nytt husläge. Efter valet fortsätter automatiken. **Evaluate home mode now** utvärderar direkt enligt samma regler och använder det tidigare Flow-ID:t `resume_automatic`.
-- Tillhandahåll alla nio kort i README, både för lägen och närvaro. En inaktivitetsgräns körs en gång per sammanhängande period och argumentvärde. Flow-kort med samma gräns matchas vid samma händelse. Om en ny gräns läggs till när den redan har passerats, utlöses den vid nästa utvärdering.
+- Den virtuella enheten och **Set home mode** kan sätta ett nytt husläge. Efter valet fortsätter automatiken.
+- Tillhandahåll alla åtta kort i README, både för lägen och närvaro. En inaktivitetsgräns körs en gång per sammanhängande period och argumentvärde. Flow-kort med samma gräns matchas vid samma händelse. Om en ny gräns läggs till när den redan har passerats, utlöses den vid nästa utvärdering.
 - **Occupancy changed** körs när appen observerar en ny känd närvarostatus. Okänd status exponeras i den virtuella enheten och taggarna. **Occupancy detected** körs vid övergång till aktiv närvaro och för **Register activity**. Vid en manuell puls representerar närvarotaggarna fortfarande zonernas status.
 - Spara husläge, tid för ett explicit valt Night, kända närvarotider och nådda inaktivitetsgränser över omstarter.
 - Visa senaste faktiska huslägesbytet på den virtuella enheten med Homeys lokala tid, översatta lägen och orsak. Val av samma läge skapar ingen ny historikpost.

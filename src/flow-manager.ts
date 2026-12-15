@@ -36,7 +36,6 @@ export class FlowManager {
     mode: () => Mode;
     setMode: (mode: Mode) => Promise<void>;
     activity: () => Promise<void>;
-    reevaluate: () => Promise<void>;
     update: () => void;
   }): Promise<void> {
     this.flow.getTriggerCard('mode_changed_to').registerRunListener(async (args, state) => {
@@ -47,7 +46,6 @@ export class FlowManager {
     this.flow.getConditionCard('mode_is').registerRunListener(async args => args.mode === handlers.mode());
     this.flow.getActionCard('set_mode').registerRunListener(async args => handlers.setMode(readMode(args.mode)));
     this.flow.getActionCard('register_activity').registerRunListener(handlers.activity);
-    this.flow.getActionCard('resume_automatic').registerRunListener(handlers.reevaluate);
 
     for (const key of Object.keys(tokenTypes) as (keyof typeof tokenTypes)[]) {
       const [type, title, value] = tokenTypes[key];
