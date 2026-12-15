@@ -10,8 +10,15 @@
   "connectivity": [],
   "capabilities": [
     "occupancy_status",
-    "house_mode"
+    "house_mode",
+    "mode_control",
+    "button.resume_automatic"
   ],
+  "capabilitiesOptions": {
+    "button.resume_automatic": {
+      "title": { "en": "Resume automatic control", "sv": "Återgå till automatik" }
+    }
+  },
   "images": {
     "small": "/drivers/occupancy/assets/images/small.png",
     "large": "/drivers/occupancy/assets/images/large.png",

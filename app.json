@@ -564,8 +564,18 @@
       "connectivity": [],
       "capabilities": [
         "occupancy_status",
-        "house_mode"
+        "house_mode",
+        "mode_control",
+        "button.resume_automatic"
       ],
+      "capabilitiesOptions": {
+        "button.resume_automatic": {
+          "title": {
+            "en": "Resume automatic control",
+            "sv": "Återgå till automatik"
+          }
+        }
+      },
       "images": {
         "small": "/drivers/occupancy/assets/images/small.png",
         "large": "/drivers/occupancy/assets/images/large.png",
@@ -621,6 +631,32 @@
           "title": {
             "en": "Vacation",
             "sv": "Semester"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker"
+    },
+    "mode_control": {
+      "type": "enum",
+      "title": {
+        "en": "Mode control",
+        "sv": "Lägesstyrning"
+      },
+      "values": [
+        {
+          "id": "automatic",
+          "title": {
+            "en": "Automatic",
+            "sv": "Automatik"
+          }
+        },
+        {
+          "id": "manual",
+          "title": {
+            "en": "Manual",
+            "sv": "Manuellt"
           }
         }
       ],

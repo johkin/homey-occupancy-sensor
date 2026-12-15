@@ -1,1 +1,1 @@
-export default { App: class {} };
+export default { App: class {}, Device: class {} };

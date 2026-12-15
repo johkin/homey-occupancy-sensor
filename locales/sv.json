@@ -3,6 +3,7 @@
     "modeChanged": "Husläget ändrades till **__mode__** (__source__).",
     "sources": {
       "manual": "manuell överstyrning via Flow",
+      "manual-device": "manuell överstyrning via enheten",
       "activity": "zonaktivitet",
       "registered-activity": "aktivitet registrerad via Flow",
       "day-inactivity": "inaktivitet dagtid",

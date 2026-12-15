@@ -48,7 +48,7 @@ class OccupancyApp extends Homey.App {
       mode: () => this.state.house.mode,
       setMode: mode => this.setMode(mode),
       activity: () => this.registerActivity(),
-      resume: () => this.resume(),
+      resume: () => this.resumeAutomatic(),
       update: () => this.run(async () => {
         await this.loadDurations();
         await this.apply();
@@ -158,19 +158,20 @@ class OccupancyApp extends Homey.App {
     }
   }
 
-  private setMode(mode: Mode): Promise<void> {
-    return this.enqueue(() => this.apply({ manualMode: mode }));
+  setMode(mode: Mode, source: 'manual' | 'manual-device' = 'manual'): Promise<void> {
+    return this.enqueue(() => this.apply({ manualMode: { mode, source } }));
   }
 
   private registerActivity(): Promise<void> {
     return this.enqueue(() => this.apply({ pulse: true }));
   }
 
-  private resume(): Promise<void> {
+  resumeAutomatic(): Promise<void> {
     return this.enqueue(() => this.apply({ resume: true }));
   }
 
-  private async apply(command: { manualMode?: Mode; pulse?: boolean; resume?: boolean; reconcile?: boolean } = {}): Promise<void> {
+  private async apply(command: { manualMode?: { mode: Mode; source: 'manual' | 'manual-device' }; pulse?: boolean;
+    resume?: boolean; reconcile?: boolean } = {}): Promise<void> {
     if (this.stopped) return;
     const now = Date.now();
     const previous = this.state;
@@ -198,8 +199,10 @@ class OccupancyApp extends Homey.App {
       timeZone: this.homey.clock.getTimezone(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).format(now);
     let house = previous.house;
-    if (command.manualMode) house = change({ ...house, manual: true }, command.manualMode, 'manual', now);
-    else {
+    if (command.manualMode) {
+      const { mode, source } = command.manualMode;
+      house = change({ ...house, manual: true }, mode, source, now);
+    } else {
       if (command.resume) house = { ...house, manual: false };
       if (sourcesKnown || command.pulse) {
         const knownOccupancy = sourcesKnown ? occupancy : { ...initialOccupancy, lastActivity: occupancy.lastActivity };
@@ -271,7 +274,11 @@ class OccupancyApp extends Homey.App {
   private async updateDevice(device: Homey.Device): Promise<void> {
     const active = this.ready && this.api?.zones.isConnected() ? this.state.occupancy.active : null;
     const status = active === null ? 'unknown' : active ? 'occupied' : 'unoccupied';
-    const values = { occupancy_status: status, house_mode: this.state.house.mode };
+    const values = {
+      occupancy_status: status,
+      house_mode: this.state.house.mode,
+      mode_control: this.state.house.manual ? 'manual' : 'automatic',
+    };
     for (const [capability, value] of Object.entries(values)) {
       if (device.getCapabilityValue(capability) !== value) {
         await device.setCapabilityValue(capability, value).catch(error => this.error(error));

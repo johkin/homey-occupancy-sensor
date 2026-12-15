@@ -5,7 +5,7 @@ export interface ModeChange {
   previous: Mode;
   mode: Mode;
   at: number;
-  reason: 'manual' | 'activity' | 'registered-activity' | 'day-inactivity' | 'night-inactivity' | 'extended-inactivity';
+  reason: 'manual' | 'manual-device' | 'activity' | 'registered-activity' | 'day-inactivity' | 'night-inactivity' | 'extended-inactivity';
 }
 
 export interface House {

@@ -3,6 +3,7 @@
     "modeChanged": "Home mode changed to **__mode__** (__source__).",
     "sources": {
       "manual": "manual override via Flow",
+      "manual-device": "manual override via device",
       "activity": "zone activity",
       "registered-activity": "activity registered via Flow",
       "day-inactivity": "daytime inactivity",

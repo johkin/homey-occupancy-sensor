@@ -17,7 +17,9 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
         : next(specifier, context);
     },
   });
-  const { default: App } = await import('../.homeybuild/app.js').finally(() => hooks.deregister());
+  const [{ default: App }, { default: Device }] = await Promise.all([
+    import('../.homeybuild/app.js'), import('../.homeybuild/drivers/occupancy/device.js'),
+  ]).finally(() => hooks.deregister());
   let now = Date.UTC(2026, 0, 1, 10);
   t.mock.method(Date, 'now', () => now);
 
@@ -240,6 +242,50 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       } finally {
         await app.onUninit();
       }
+    });
+    await t.test('upgrades a paired device with a manual picker and automatic resume', async () => {
+      app = await start();
+      const createDevice = async (target, capabilities) => {
+        const device = new Device();
+        const values = new Map();
+        const listeners = new Map();
+        const added = [];
+        device.homey = { app: target };
+        device.hasCapability = id => capabilities.has(id);
+        device.addCapability = async id => { added.push(id); capabilities.add(id); };
+        device.registerCapabilityListener = (id, listener) => listeners.set(id, listener);
+        device.getCapabilityValue = id => values.get(id);
+        device.setCapabilityValue = async (id, value) => {
+          assert.ok(capabilities.has(id), id);
+          values.set(id, value);
+        };
+        await device.onInit();
+        await setImmediate();
+        return { device, values, listeners, added };
+      };
+      const capabilities = new Set(['house_mode', 'occupancy_status']);
+      let control = await createDevice(app, capabilities);
+      assert.deepEqual(control.added, ['mode_control', 'button.resume_automatic']);
+      assert.equal(control.values.get('mode_control'), 'automatic');
+      assert.equal(control.values.get('occupancy_status'), 'occupied');
+      const setMode = control.listeners.get('house_mode');
+      await assert.rejects(() => setMode('invalid'), /Invalid home mode/);
+      await setMode('Away');
+      assert.equal(control.values.get('house_mode'), 'Away');
+      assert.equal(control.values.get('mode_control'), 'manual');
+      assert.equal(fired.filter(event => event.id === 'mode_changed').at(-1)?.tokens.mode, 'Away');
+      assert.equal(timeline.at(-1), 'Husläget ändrades till **Away** (manuell överstyrning via enheten).');
+      await control.device.onUninit();
+      await app.onUninit();
+      app = await start();
+      control = await createDevice(app, capabilities);
+      assert.deepEqual(control.added, []);
+      assert.equal(control.values.get('mode_control'), 'manual');
+      assert.equal(control.values.get('house_mode'), 'Away');
+      await control.listeners.get('button.resume_automatic')();
+      assert.equal(control.values.get('mode_control'), 'automatic');
+      assert.equal(control.values.get('house_mode'), 'Home');
+      await control.device.onUninit();
     });
   } finally {
     await app.onUninit();

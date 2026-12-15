@@ -27,6 +27,7 @@ När huset redan är i Night behålls läget fram till morgontiden oavsett zonak
 
 ## Flow, historik och återstart
 
+- Den virtuella enhetens lägesväljare gör samma manuella överstyrning som Flow. Lägesstyrning visar Automatik eller Manuellt. Knappen Återgå till automatik omvärderar direkt utan att kringgå morgonspärren. Uppdateringen behåller befintliga enheter och deras kopplingar till Flow.
 - Tillhandahåll alla nio kort i README, både för lägen och närvaro. En inaktivitetsgräns körs en gång per sammanhängande period och argumentvärde. Flow-kort med samma gräns matchas vid samma händelse. Om en ny gräns läggs till när den redan har passerats, utlöses den vid nästa utvärdering.
 - **Occupancy changed** körs när appen observerar en ny känd närvarostatus. Okänd status exponeras i den virtuella enheten och taggarna. **Occupancy detected** körs vid övergång till aktiv närvaro och för **Register activity**. Vid en manuell puls representerar närvarotaggarna fortfarande zonernas status.
 - Spara husläge, överstyrning, kända närvarotider och nådda inaktivitetsgränser. Vid återupptagen automatik bedöms aktuella zoner, klockslag och tidsgränser omedelbart.
