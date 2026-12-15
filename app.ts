@@ -6,7 +6,7 @@ import { change, evaluate, type ModeChange } from './src/mode';
 import { idleMinutes, initialOccupancy, observe } from './src/occupancy';
 import { Scheduler } from './src/scheduler';
 import { CONFIG_KEY, SettingsStore, State } from './src/settings-store';
-import { combineZones, readZone, Zone, zonePath } from './src/zone-manager';
+import { combineZones, hasContinuedActivity, readZone, Zone, zonePath } from './src/zone-manager';
 
 interface ZoneApi {
   zones: {
@@ -146,7 +146,7 @@ class OccupancyApp extends Homey.App {
       this.networkError = String(error);
       this.error('Could not refresh Homey zones', error);
     }
-    await this.apply();
+    await this.apply({ reconcile: true });
   }
 
   private readConfig(): void {
@@ -170,7 +170,7 @@ class OccupancyApp extends Homey.App {
     return this.enqueue(() => this.apply({ resume: true }));
   }
 
-  private async apply(command: { manualMode?: Mode; pulse?: boolean; resume?: boolean } = {}): Promise<void> {
+  private async apply(command: { manualMode?: Mode; pulse?: boolean; resume?: boolean; reconcile?: boolean } = {}): Promise<void> {
     if (this.stopped) return;
     const now = Date.now();
     const previous = this.state;
@@ -185,7 +185,9 @@ class OccupancyApp extends Homey.App {
       const signal = combineZones(this.zones, this.config.zoneIds, now, fallback);
       // A new selection cannot inherit inactivity from before it was selected.
       if (signal.changedAt !== null) signal.changedAt = Math.max(observedSince, signal.changedAt);
-      occupancy = observe(occupancy, signal, now);
+      const continuedActivity = !changedSelection && signal.active === true && signal.changedAt !== null
+        && hasContinuedActivity(this.zones, previous.activeZones ?? [], signal.changedAt, now);
+      occupancy = observe(occupancy, signal, now, command.reconcile === true && !continuedActivity);
     }
     if (command.pulse) {
       occupancy = { ...occupancy, lastActivity: now,
@@ -211,7 +213,13 @@ class OccupancyApp extends Homey.App {
     const reached = sourcesKnown && idle !== null
       ? this.durations.filter(minutes => now >= idle + minutes * MINUTE && !fired.has(minutes)) : [];
     for (const minutes of reached) fired.add(minutes);
-    const state: State = { version: 1, zoneKey, observedSince, occupancy, house, fired: [...fired] };
+    const activeZones = sourcesKnown
+      ? this.config.zoneIds.flatMap(id => {
+        const zone = this.zones.get(id);
+        return zone?.active === true ? [{ id, changedAt: zone.changedAt }] : [];
+      })
+      : changedSelection ? [] : previous.activeZones;
+    const state: State = { version: 1, zoneKey, observedSince, occupancy, activeZones, house, fired: [...fired] };
     const deadlines: number[] = [];
     if (sourcesKnown && idle !== null) {
       const { awayMinutes, nightMinutes, vacationMinutes } = this.config;

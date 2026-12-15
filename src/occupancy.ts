@@ -16,10 +16,14 @@ export const initialOccupancy: Occupancy = {
   active: null, activeSince: null, inactiveSince: null, lastActivity: null,
 };
 
-export function observe(previous: Occupancy, signal: ZoneSignal, now: number): Occupancy {
+export function observe(previous: Occupancy, signal: ZoneSignal, now: number,
+  reconcile = false): Occupancy {
   const changedAt = signal.changedAt === null ? now : Math.min(signal.changedAt, now);
   if (signal.active === true) {
-    if (previous.active === true) return previous;
+    // A live update keeps the aggregate interval through zone handoffs.
+    // A refreshed snapshot may instead be the first observation after a gap.
+    if (previous.active === true && (!reconcile
+      || (previous.activeSince !== null && changedAt <= previous.activeSince))) return previous;
     return {
       active: true, activeSince: changedAt, inactiveSince: null,
       lastActivity: Math.max(previous.lastActivity ?? 0, changedAt),

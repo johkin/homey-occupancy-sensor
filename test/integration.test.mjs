@@ -37,7 +37,8 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
   zones.disconnect = async () => { connected = false; };
   zones.isConnected = () => connected;
   let zone = { id: 'hall', name: 'Hall', active: true, activeLastUpdated: new Date(now).toISOString() };
-  zones.getZones = async () => ({ hall: zone });
+  let peer;
+  zones.getZones = async () => ({ hall: zone, ...(peer && { peer }) });
   function zoneUpdate(nextActive) {
     if (zone.active !== nextActive) zone = { ...zone, active: nextActive, activeLastUpdated: new Date(now).toISOString() };
     zones.emit('zone.update', zone);
@@ -152,6 +153,75 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     assert.equal(errors[0]?.[0], 'Could not write home mode change to Timeline');
     assert.equal(await getCard('mode_is').run({ mode: 'Vacation' }), true);
     assert.equal(fired.filter(event => event.id === 'mode_changed').at(-1)?.tokens.mode, 'Vacation');
+    errors.length = 0;
+    notificationFails = false;
+
+    async function startNight(zoneIds) {
+      await app.onUninit();
+      now = Date.UTC(2026, 0, 1, 23);
+      data.delete('occupancyState');
+      data.set('occupancyConfig', { zoneIds, nightMinutes: 2, nightActivityMinutes: 5 });
+      zone = { ...zone, active: false, activeLastUpdated: new Date(now).toISOString() };
+      peer = zoneIds.includes('peer')
+        ? { id: 'peer', name: 'Peer', active: false, activeLastUpdated: new Date(now).toISOString() }
+        : undefined;
+      app = await start();
+      now += 2 * MINUTE;
+      zoneUpdate(false);
+      await setImmediate();
+      assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+      zoneUpdate(true);
+      await setImmediate();
+      const started = now;
+      await app.onUninit();
+      return started;
+    }
+
+    await t.test('a single zone cycling during downtime restarts the Night activity clock', async () => {
+      const firstStart = await startNight(['hall']);
+      now = firstStart + 6 * MINUTE;
+      zoneUpdate(false);
+      now += MINUTE;
+      zoneUpdate(true);
+      const restarted = now;
+      now += MINUTE;
+      app = await start();
+      assert.equal(data.get('occupancyState').occupancy.activeSince, restarted);
+      assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+      now = restarted + 5 * MINUTE;
+      zoneUpdate(true);
+      await setImmediate();
+      assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+    });
+
+    await t.test('an overlapping handoff during downtime preserves the activity clock', async () => {
+      const firstStart = await startNight(['hall', 'peer']);
+      now = firstStart + 4 * MINUTE;
+      peer = { ...peer, active: true, activeLastUpdated: new Date(now).toISOString() };
+      now += MINUTE;
+      zoneUpdate(false);
+      now += MINUTE;
+      app = await start();
+      assert.equal(data.get('occupancyState').occupancy.activeSince, firstStart);
+      assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+    });
+
+    await t.test('a peer that stays active after a live handoff preserves the activity clock', async () => {
+      const firstStart = await startNight(['hall', 'peer']);
+      app = await start();
+      now = firstStart + 2 * MINUTE;
+      peer = { ...peer, active: true, activeLastUpdated: new Date(now).toISOString() };
+      zones.emit('zone.update', peer);
+      await setImmediate();
+      now += MINUTE;
+      zoneUpdate(false);
+      await setImmediate();
+      await app.onUninit();
+      now = firstStart + 5 * MINUTE;
+      app = await start();
+      assert.equal(data.get('occupancyState').occupancy.activeSince, firstStart);
+      assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+    });
   } finally {
     await app.onUninit();
   }

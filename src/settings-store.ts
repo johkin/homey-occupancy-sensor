@@ -1,6 +1,7 @@
 import { Config, defaults, parseConfig } from './config';
 import { House } from './mode';
 import { initialOccupancy, Occupancy } from './occupancy';
+import type { ActiveZone } from './zone-manager';
 
 export const CONFIG_KEY = 'occupancyConfig';
 export const DIAGNOSTICS_KEY = 'occupancyDiagnostics';
@@ -11,6 +12,7 @@ export interface State {
   zoneKey: string;
   observedSince: number;
   occupancy: Occupancy;
+  activeZones?: ActiveZone[];
   house: House;
   fired: number[];
 }

@@ -1,5 +1,10 @@
 import type { ZoneSignal } from './occupancy';
 
+export interface ActiveZone {
+  id: string;
+  changedAt: number | null;
+}
+
 export interface Zone {
   id: string;
   name: string;
@@ -33,6 +38,17 @@ export function combineZones(zones: Map<string, Zone>, ids: string[], now: numbe
     return { active: null, changedAt: null };
   }
   return { active: false, changedAt: Math.max(...selected.map(zone => zone?.changedAt ?? fallback)) };
+}
+
+export function hasContinuedActivity(zones: Map<string, Zone>, previouslyActive: ActiveZone[],
+  activeSince: number, now: number): boolean {
+  return previouslyActive.some(previous => {
+    const zone = zones.get(previous.id);
+    if (!zone || zone.changedAt === null || zone.changedAt > now) return false;
+    if (zone.active === true) return zone.changedAt === previous.changedAt;
+    return zone.active === false && zone.changedAt >= activeSince
+      && (previous.changedAt === null || zone.changedAt >= previous.changedAt);
+  });
 }
 
 export function zonePath(zone: Zone, zones: Map<string, Zone>): string {
