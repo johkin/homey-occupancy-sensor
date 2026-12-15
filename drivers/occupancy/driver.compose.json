@@ -12,9 +12,11 @@
     "occupancy_status",
     "house_mode",
     "mode_control",
+    "last_mode_change",
     "button.resume_automatic"
   ],
   "capabilitiesOptions": {
+    "last_mode_change": { "preventInsights": true, "preventTag": true },
     "button.resume_automatic": {
       "title": { "en": "Resume automatic control", "sv": "Återgå till automatik" }
     }

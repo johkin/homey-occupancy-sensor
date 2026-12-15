@@ -10,5 +10,15 @@
       "night-inactivity": "inaktivitet under nattperioden",
       "extended-inactivity": "långvarig inaktivitet"
     }
+  },
+  "deviceHistory": {
+    "empty": "Inga lägesbyten ännu",
+    "entry": "__previous__ → __mode__ · __when__ · __source__",
+    "modes": {
+      "Home": "Hemma",
+      "Away": "Borta",
+      "Night": "Natt",
+      "Vacation": "Semester"
+    }
   }
 }

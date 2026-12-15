@@ -8,7 +8,7 @@ class OccupancyDevice extends Homey.Device {
   async onInit(): Promise<void> {
     const app = this.homey.app as OccupancyApp;
     // Devices paired on older versions retain their existing capability list.
-    for (const id of ['mode_control', resumeButton]) {
+    for (const id of ['mode_control', resumeButton, 'last_mode_change']) {
       if (!this.hasCapability(id)) await this.addCapability(id);
     }
     this.registerCapabilityListener('house_mode', async value => {

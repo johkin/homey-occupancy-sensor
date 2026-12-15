@@ -566,9 +566,14 @@
         "occupancy_status",
         "house_mode",
         "mode_control",
+        "last_mode_change",
         "button.resume_automatic"
       ],
       "capabilitiesOptions": {
+        "last_mode_change": {
+          "preventInsights": true,
+          "preventTag": true
+        },
         "button.resume_automatic": {
           "title": {
             "en": "Resume automatic control",
@@ -637,6 +642,16 @@
       "getable": true,
       "setable": true,
       "uiComponent": "picker"
+    },
+    "last_mode_change": {
+      "type": "string",
+      "title": {
+        "en": "Last mode change",
+        "sv": "Senaste lägesbyte"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
     },
     "mode_control": {
       "type": "enum",

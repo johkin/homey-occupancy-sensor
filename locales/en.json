@@ -10,5 +10,15 @@
       "night-inactivity": "nighttime inactivity",
       "extended-inactivity": "extended inactivity"
     }
+  },
+  "deviceHistory": {
+    "empty": "No mode changes yet",
+    "entry": "__previous__ → __mode__ · __when__ · __source__",
+    "modes": {
+      "Home": "Home",
+      "Away": "Away",
+      "Night": "Night",
+      "Vacation": "Vacation"
+    }
   }
 }

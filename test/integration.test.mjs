@@ -21,6 +21,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     import('../.homeybuild/app.js'), import('../.homeybuild/drivers/occupancy/device.js'),
   ]).finally(() => hooks.deregister());
   let now = Date.UTC(2026, 0, 1, 10);
+  let timeZone = 'UTC';
   t.mock.method(Date, 'now', () => now);
 
   const data = new Map([['occupancyConfig', {
@@ -85,7 +86,10 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     for (const card of cards.values()) card.removeAllListeners('update');
     const app = new App();
     app.error = (...args) => errors.push(args);
-    app.homey = { settings, flow, notifications, __: translate, clock: { getTimezone: () => 'UTC' } };
+    app.homey = {
+      settings, flow, notifications, __: translate,
+      clock: { getTimezone: () => timeZone }, i18n: { getLanguage: () => 'sv' },
+    };
     await app.onInit();
     await setImmediate();
     assert.deepEqual(errors, []);
@@ -101,6 +105,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     });
     await setImmediate();
     assert.equal(device.get('occupancy_status'), 'occupied');
+    assert.equal(device.get('last_mode_change'), 'Inga lägesbyten ännu');
     assert.deepEqual(timeline, []);
 
     zoneUpdate(false);
@@ -244,6 +249,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       }
     });
     await t.test('upgrades a paired device with a manual picker and automatic resume', async () => {
+      timeZone = 'Europe/Stockholm';
       app = await start();
       const createDevice = async (target, capabilities) => {
         const device = new Device();
@@ -265,7 +271,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       };
       const capabilities = new Set(['house_mode', 'occupancy_status']);
       let control = await createDevice(app, capabilities);
-      assert.deepEqual(control.added, ['mode_control', 'button.resume_automatic']);
+      assert.deepEqual(control.added, ['mode_control', 'button.resume_automatic', 'last_mode_change']);
       assert.equal(control.values.get('mode_control'), 'automatic');
       assert.equal(control.values.get('occupancy_status'), 'occupied');
       const setMode = control.listeners.get('house_mode');
@@ -273,6 +279,8 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       await setMode('Away');
       assert.equal(control.values.get('house_mode'), 'Away');
       assert.equal(control.values.get('mode_control'), 'manual');
+      const lastChange = control.values.get('last_mode_change');
+      assert.match(lastChange, /^Hemma → Borta · .*07:00 · manuell överstyrning via enheten$/u);
       assert.equal(fired.filter(event => event.id === 'mode_changed').at(-1)?.tokens.mode, 'Away');
       assert.equal(timeline.at(-1), 'Husläget ändrades till **Away** (manuell överstyrning via enheten).');
       await control.device.onUninit();
@@ -280,11 +288,21 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       app = await start();
       control = await createDevice(app, capabilities);
       assert.deepEqual(control.added, []);
+      assert.equal(control.values.get('last_mode_change'), lastChange);
       assert.equal(control.values.get('mode_control'), 'manual');
       assert.equal(control.values.get('house_mode'), 'Away');
       await control.listeners.get('button.resume_automatic')();
       assert.equal(control.values.get('mode_control'), 'automatic');
       assert.equal(control.values.get('house_mode'), 'Home');
+      const resumedChange = control.values.get('last_mode_change');
+      assert.match(resumedChange, /^Borta → Hemma · .*07:00 · zonaktivitet$/u);
+      const eventCount = data.get('occupancyState').house.history.length;
+      await control.listeners.get('house_mode')('Home');
+      assert.equal(control.values.get('mode_control'), 'manual');
+      await control.listeners.get('button.resume_automatic')();
+      assert.equal(control.values.get('mode_control'), 'automatic');
+      assert.equal(control.values.get('last_mode_change'), resumedChange);
+      assert.equal(data.get('occupancyState').house.history.length, eventCount);
       await control.device.onUninit();
     });
   } finally {

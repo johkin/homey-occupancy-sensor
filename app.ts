@@ -271,6 +271,23 @@ class OccupancyApp extends Homey.App {
     }
   }
 
+  private lastModeChange(): string {
+    const latest = this.state.house.history.at(-1);
+    if (!latest || !Number.isFinite(latest.at)) return this.homey.__('deviceHistory.empty');
+    const when = new Intl.DateTimeFormat(this.homey.i18n.getLanguage(), {
+      timeZone: this.homey.clock.getTimezone(),
+      dateStyle: 'short',
+      timeStyle: 'short',
+      hourCycle: 'h23',
+    }).format(latest.at);
+    return this.homey.__('deviceHistory.entry', {
+      previous: this.homey.__(`deviceHistory.modes.${latest.previous}`),
+      mode: this.homey.__(`deviceHistory.modes.${latest.mode}`),
+      when,
+      source: this.homey.__(`timeline.sources.${latest.reason}`),
+    });
+  }
+
   private async updateDevice(device: Homey.Device): Promise<void> {
     const active = this.ready && this.api?.zones.isConnected() ? this.state.occupancy.active : null;
     const status = active === null ? 'unknown' : active ? 'occupied' : 'unoccupied';
@@ -278,6 +295,7 @@ class OccupancyApp extends Homey.App {
       occupancy_status: status,
       house_mode: this.state.house.mode,
       mode_control: this.state.house.manual ? 'manual' : 'automatic',
+      last_mode_change: this.lastModeChange(),
     };
     for (const [capability, value] of Object.entries(values)) {
       if (device.getCapabilityValue(capability) !== value) {
