@@ -9,7 +9,7 @@ Occupancy Sensor använder Homeys inbyggda zonaktivitet för att följa närvaro
 3. Lägg till den virtuella enheten **Occupancy Sensor** under Enheter för att se husläge och närvarostatus (Occupied, Unoccupied eller Unknown). Flow-korten fungerar även utan den virtuella enheten.
 4. Använd **Home mode changed to a specific mode** i ett Flow för att reagera på exempelvis Away.
 
-Minst en aktiv vald zon ger närvaro. När alla valda zoner blir inaktiva börjar inaktivitetstiden räknas. Standardvärdena är två timmars inaktivitet för Away dagtid eller Night under nattperioden, och 24 timmar för Vacation. Nattperioden är 22.00–06.00 enligt Homeys tidszon. Under nattperioden krävs fem minuters sammanhängande zonaktivitet för att lämna Night. Alla dessa gränser går att ändra i appinställningarna.
+Minst en aktiv vald zon ger närvaro. När alla valda zoner blir inaktiva börjar inaktivitetstiden räknas. Standardvärdena är två timmars inaktivitet för Away dagtid eller Night under nattperioden, och 24 timmar för Vacation. Nattperioden är 22.00–06.00 enligt Homeys tidszon. Om husläget redan är Night behålls det trots aktivitet fram till morgontiden. Är en vald zon då aktiv växlar appen till Home utan att vänta på ny rörelse. Annars väntar den på aktivitet; lång inaktivitet kan fortfarande ge Vacation. Morgontiden och inaktivitetsgränserna kan ändras i appinställningarna.
 
 **Set home mode** låser automatiska lägesbyten tills **Resume automatic mode management** körs, även över en omstart. Närvaromätning och inaktivitetskort fortsätter under överstyrningen. Appinställningarna visar anslutningsstatus, senaste aktivitet och de 100 senaste huslägesbytena.
 

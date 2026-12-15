@@ -9,7 +9,6 @@ export interface Config {
   vacationMinutes: number;
   nightStart: string;
   nightEnd: string;
-  nightActivityMinutes: number;
 }
 
 export const defaults: Config = {
@@ -19,7 +18,6 @@ export const defaults: Config = {
   vacationMinutes: 1440,
   nightStart: '22:00',
   nightEnd: '06:00',
-  nightActivityMinutes: 5,
 };
 
 export function parseConfig(value: unknown): Config {
@@ -28,10 +26,9 @@ export function parseConfig(value: unknown): Config {
   if (!Array.isArray(config.zoneIds) || config.zoneIds.some(id => typeof id !== 'string' || !id)) {
     throw new Error('Select valid Homey zones.');
   }
-  for (const key of ['awayMinutes', 'nightMinutes', 'vacationMinutes', 'nightActivityMinutes'] as const) {
-    const min = key === 'nightActivityMinutes' ? 0 : 1;
-    if (!Number.isInteger(config[key]) || config[key] < min || config[key] > 43_200) {
-      throw new Error(`${key} must be a whole number between ${min} and 43200.`);
+  for (const key of ['awayMinutes', 'nightMinutes', 'vacationMinutes'] as const) {
+    if (!Number.isInteger(config[key]) || config[key] < 1 || config[key] > 43_200) {
+      throw new Error(`${key} must be a whole number between 1 and 43200.`);
     }
   }
   const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
@@ -39,9 +36,9 @@ export function parseConfig(value: unknown): Config {
       || !time.test(config.nightStart) || !time.test(config.nightEnd) || config.nightStart === config.nightEnd) {
     throw new Error('Set two different times for the night period.');
   }
-  const { awayMinutes, nightMinutes, vacationMinutes, nightStart, nightEnd, nightActivityMinutes } = config;
+  const { awayMinutes, nightMinutes, vacationMinutes, nightStart, nightEnd } = config;
   return { zoneIds: [...new Set(config.zoneIds)].sort(), awayMinutes, nightMinutes, vacationMinutes,
-    nightStart, nightEnd, nightActivityMinutes };
+    nightStart, nightEnd };
 }
 
 export function isNight(localTime: string, config: Config): boolean {

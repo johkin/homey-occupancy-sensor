@@ -12,17 +12,18 @@
 
 | Villkor | Resultat |
 | --- | --- |
-| Valda zoner aktiva | Home, med undantag för den konfigurerade aktivitetstiden i Night under nattperioden |
-| Valda zoner inaktiva minst 120 minuter dagtid | Away |
+| Valda zoner aktiva | Home, förutom om huset redan är i Night och morgontiden inte har nåtts |
+| Valda zoner inaktiva minst 120 minuter dagtid | Away om föregående läge är Home |
 | Valda zoner inaktiva minst 120 minuter under nattperioden | Night om föregående läge är Home |
 | Valda zoner inaktiva minst 1 440 minuter | Vacation, med prioritet över Away och Night |
 | Away och nattperioden börjar | Away kvarstår tills ny aktivitet eller Vacation-gränsen nås |
+| Night och morgontiden nås utan aktivitet | Night kvarstår tills aktivitet registreras eller Vacation-gränsen nås |
 | Vacation och inaktiviteten fortsätter | Vacation kvarstår |
 | Manuell överstyrning | Valt läge kvarstår tills automatiska byten återupptas |
 
 Tidsgränserna gäller **sammanhängande** inaktivitet. Klockslaget när regeln utvärderas avgör om dag- eller nattgränsen gäller. Nattperioden inkluderar starttiden och slutar precis vid sluttiden. Standard är 22.00–06.00 i tidszonen som Homey är inställd på. Båda kortare gränserna och Vacation-gränsen är separata inställningar.
 
-Night lämnas efter fem minuters sammanhängande zonaktivitet under nattperioden som standard. Sätt värdet till noll för omedelbar återgång vid aktivitet. En manuell aktivitetspuls kan återställa Home men räknas som kortvarig under Night när nattens aktivitetsgräns är större än noll. Vid nattperiodens slut gäller dagreglerna direkt.
+När huset redan är i Night behålls läget fram till morgontiden oavsett zonaktivitet eller aktivitetspuls från Flow. Vid morgontiden räknas en fortfarande aktiv zon direkt. Är alla zoner inaktiva behålls Night tills ny aktivitet registreras, om inte Vacation-gränsen nås först. Manuell överstyrning ändras inte.
 
 ## Flow, historik och återstart
 

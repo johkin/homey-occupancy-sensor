@@ -1,6 +1,6 @@
 /* exported onHomeyReady */
 function onHomeyReady(Homey) {
-  const fields = ['awayMinutes', 'nightMinutes', 'vacationMinutes', 'nightStart', 'nightEnd', 'nightActivityMinutes'];
+  const fields = ['awayMinutes', 'nightMinutes', 'vacationMinutes', 'nightStart', 'nightEnd'];
   const form = document.getElementById('config');
   const zoneList = document.getElementById('zones');
   const status = document.getElementById('status');

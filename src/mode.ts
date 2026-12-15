@@ -26,18 +26,14 @@ export function evaluate(house: House, occupancy: Occupancy, config: Config, nig
   now: number, activityPulse = false): House {
   if (house.manual) return house;
   if (occupancy.active === true || activityPulse) {
-    if (house.mode === 'Night' && night && config.nightActivityMinutes > 0) {
-      if (occupancy.activeSince === null || now - occupancy.activeSince < config.nightActivityMinutes * MINUTE) {
-        return house;
-      }
-    }
+    if (house.mode === 'Night' && night) return house;
     return change(house, 'Home', activityPulse ? 'registered-activity' : 'activity', now);
   }
   if (occupancy.inactiveSince === null) return house;
 
   const idle = now - occupancy.inactiveSince;
   if (idle >= config.vacationMinutes * MINUTE) return change(house, 'Vacation', 'extended-inactivity', now);
-  if (house.mode === 'Vacation') return house;
+  if (house.mode === 'Vacation' || house.mode === 'Night') return house;
   if (night && house.mode !== 'Away' && idle >= config.nightMinutes * MINUTE) {
     return change(house, 'Night', 'night-inactivity', now);
   }

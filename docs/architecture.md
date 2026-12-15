@@ -37,3 +37,5 @@ flowchart LR
 - Tillståndet sparas före Flow-publicering. Ett strömavbrott mellan sparning och leverans kan därför göra att ett enstaka Flow uteblir. Homeys Flow API har ingen transaktion tillsammans med applagringen.
 - Inställningsvyn och globala taggarnas namn är på engelska. Kapabiliteter, kort och App Store-text finns även på svenska.
 - Homey CLI:s `publish`-validering är en statisk kontroll. Före inskickning behöver paketet provas på den Homey Pro-modell som ska stödjas. Prova parkoppling, Homeys inställningsvy, zonändringar, Flow-matchning och omstart med sparat tillstånd. Den breda API-behörigheten granskas särskilt av Athom. [App Store-riktlinjer](https://apps.developer.homey.app/app-store/guidelines) · [Publicering](https://apps.developer.homey.app/app-store/publishing)
+
+Morgontiden utvärderas av den vanliga minutomvärderingen i Homeys lokala tidszon. En zon som fortfarande är aktiv kan därför lämna Night vid morgontiden utan en ny zonhändelse.

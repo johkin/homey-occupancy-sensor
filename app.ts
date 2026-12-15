@@ -226,9 +226,6 @@ class OccupancyApp extends Homey.App {
       deadlines.push(...[awayMinutes, nightMinutes, vacationMinutes, ...this.durations]
         .map(minutes => idle + minutes * MINUTE));
     }
-    if (sourcesKnown && occupancy.activeSince !== null) {
-      deadlines.push(occupancy.activeSince + this.config.nightActivityMinutes * MINUTE);
-    }
     this.scheduler.arm(now, deadlines, () => this.run(async () => {
       if (!this.ready || !this.api?.zones.isConnected() || (this.lastSync ?? 0) + REFRESH_INTERVAL <= Date.now()) {
         await this.loadDurations();

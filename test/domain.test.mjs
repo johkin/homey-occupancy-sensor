@@ -76,13 +76,18 @@ test('does not switch Away to Night and Vacation wins at the longer threshold', 
   assert.equal(evaluate({ ...home, mode: 'Vacation' }, active, defaults, false, 1).mode, 'Home');
 });
 
-test('allows brief nighttime activity and returns to Home when the grace expires', () => {
+test('keeps Night until morning and requires current activity to return Home', () => {
   const night = { ...home, mode: 'Night' };
-  assert.equal(evaluate(night, active, defaults, true, 5 * MINUTE - 1).mode, 'Night');
-  assert.equal(evaluate(night, active, defaults, true, 5 * MINUTE).mode, 'Home');
-  assert.equal(evaluate(night, active, defaults, false, 1).mode, 'Home');
-  assert.equal(evaluate(night, inactive, defaults, true, 1, true).mode, 'Night');
-  assert.equal(evaluate(night, active, { ...defaults, nightActivityMinutes: 0 }, true, 1).mode, 'Home');
+  const config = parseConfig({ ...defaults, nightActivityMinutes: 0 });
+  for (const localTime of ['22:00', '00:00', '05:59']) {
+    assert.equal(evaluate(night, active, config, isNight(localTime, config), 7 * 60 * MINUTE).mode, 'Night');
+    assert.equal(evaluate(night, inactive, config, isNight(localTime, config), 7 * 60 * MINUTE, true).mode, 'Night');
+  }
+  const morning = isNight('06:00', config);
+  assert.equal(evaluate(night, active, config, morning, 8 * 60 * MINUTE).mode, 'Home');
+  assert.equal(evaluate(night, inactive, config, morning, 8 * 60 * MINUTE).mode, 'Night');
+  assert.equal(evaluate(night, inactive, config, morning, 8 * 60 * MINUTE, true).mode, 'Home');
+  assert.equal(evaluate({ ...night, manual: true }, active, config, morning, 8 * 60 * MINUTE).mode, 'Night');
 });
 
 test('keeps manual override and timestamps across restart and reevaluates when resumed', () => {

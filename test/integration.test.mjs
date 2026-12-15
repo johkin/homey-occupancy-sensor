@@ -78,6 +78,9 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     createToken: async key => ({ setValue: async value => tags.set(key, value) }),
   };
   async function start() {
+    // Each new Homey app process gets fresh SDK subscriptions.
+    settings.removeAllListeners('set');
+    for (const card of cards.values()) card.removeAllListeners('update');
     const app = new App();
     app.error = (...args) => errors.push(args);
     app.homey = { settings, flow, notifications, __: translate, clock: { getTimezone: () => 'UTC' } };
@@ -156,9 +159,9 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     errors.length = 0;
     notificationFails = false;
 
-    async function startNight(zoneIds) {
+    async function startNight(zoneIds, startAt = Date.UTC(2026, 0, 1, 23)) {
       await app.onUninit();
-      now = Date.UTC(2026, 0, 1, 23);
+      now = startAt;
       data.delete('occupancyState');
       data.set('occupancyConfig', { zoneIds, nightMinutes: 2, nightActivityMinutes: 5 });
       zone = { ...zone, active: false, activeLastUpdated: new Date(now).toISOString() };
@@ -188,7 +191,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       app = await start();
       assert.equal(data.get('occupancyState').occupancy.activeSince, restarted);
       assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
-      now = restarted + 5 * MINUTE;
+      now = Date.UTC(2026, 0, 2, 6);
       zoneUpdate(true);
       await setImmediate();
       assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
@@ -203,7 +206,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       now += MINUTE;
       app = await start();
       assert.equal(data.get('occupancyState').occupancy.activeSince, firstStart);
-      assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+      assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
     });
 
     await t.test('a peer that stays active after a live handoff preserves the activity clock', async () => {
@@ -220,7 +223,23 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
       now = firstStart + 5 * MINUTE;
       app = await start();
       assert.equal(data.get('occupancyState').occupancy.activeSince, firstStart);
-      assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+      assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+    });
+    await t.test('morning scheduler wakes Night with an active zone and no new zone event', async st => {
+      await app.onUninit();
+      st.mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        await startNight(['hall'], Date.UTC(2026, 0, 2, 5, 40));
+        now = Date.UTC(2026, 0, 2, 5, 59);
+        app = await start();
+        assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+        now = Date.UTC(2026, 0, 2, 6);
+        st.mock.timers.tick(MINUTE);
+        await setImmediate();
+        assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+      } finally {
+        await app.onUninit();
+      }
     });
   } finally {
     await app.onUninit();
