@@ -1,8 +1,8 @@
 import Homey from 'homey';
 import { HomeyAPI } from 'homey-api';
-import { Config, defaults, isNight, MINUTE, Mode, nextMorning } from './src/config';
+import { Config, defaults, isNight, MINUTE, Mode, nextBoundary } from './src/config';
 import { FlowManager } from './src/flow-manager';
-import { change, evaluate, type ModeChange } from './src/mode';
+import { awayStartedAt, change, evaluate, type ModeChange, vacationDeadline } from './src/mode';
 import { idleMinutes, initialOccupancy, observe } from './src/occupancy';
 import { Scheduler } from './src/scheduler';
 import { CONFIG_KEY, SettingsStore, State } from './src/settings-store';
@@ -195,6 +195,13 @@ class OccupancyApp extends Homey.App {
         inactiveSince: sourcesKnown && occupancy.active === false ? now : null };
     }
 
+    const activeZones = sourcesKnown
+      ? this.config.zoneIds.flatMap(id => {
+        const zone = this.zones.get(id);
+        return zone?.active === true ? [{ id, changedAt: zone.changedAt }] : [];
+      })
+      : changedSelection ? [] : previous.activeZones;
+
     const clock = new Intl.DateTimeFormat('en-GB', {
       timeZone: this.homey.clock.getTimezone(), year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -205,13 +212,20 @@ class OccupancyApp extends Homey.App {
     if (command.manualMode) {
       const { mode, source } = command.manualMode;
       house = change(house, mode, source, now);
-      if (mode === 'Night') house = { ...house, nightSetAt: now };
-    } else if (sourcesKnown || command.pulse) {
-      const knownOccupancy = sourcesKnown ? occupancy : { ...initialOccupancy, lastActivity: occupancy.lastActivity };
-      const beforeMorning = house.nightSetAt !== null
-        && localNow < nextMorning(localDateTime(clock, house.nightSetAt), this.config.nightEnd);
-      house = evaluate(house, knownOccupancy, this.config, beforeMorning || isNight(localTime, this.config),
-        now, command.pulse);
+      if (mode === 'Night') house = { ...house, nightSetAt: now, homeSetAt: null };
+      if (mode === 'Home') house = { ...house, homeSetAt: now };
+    } else {
+      const knownOccupancy = sourcesKnown ? occupancy : initialOccupancy;
+      const holdNight = house.mode === 'Night' && house.nightSetAt !== null
+        && localNow < nextBoundary(localDateTime(clock, house.nightSetAt), this.config.nightEnd);
+      const blockNight = house.homeSetAt !== null
+        && localNow < nextBoundary(localDateTime(clock, house.homeSetAt), this.config.nightStart);
+      const awayAt = awayStartedAt(house);
+      const awayActivity = sourcesKnown && awayAt !== null && activeZones?.some(zone =>
+        zone.changedAt !== null && zone.changedAt > awayAt && zone.changedAt <= now);
+      house = evaluate(house, knownOccupancy, this.config, isNight(localTime, this.config), now, {
+        activityPulse: command.pulse, awayActivity, holdNight, blockNight,
+      });
     }
 
     const idle = occupancy.inactiveSince;
@@ -220,19 +234,15 @@ class OccupancyApp extends Homey.App {
     const reached = sourcesKnown && idle !== null
       ? this.durations.filter(minutes => now >= idle + minutes * MINUTE && !fired.has(minutes)) : [];
     for (const minutes of reached) fired.add(minutes);
-    const activeZones = sourcesKnown
-      ? this.config.zoneIds.flatMap(id => {
-        const zone = this.zones.get(id);
-        return zone?.active === true ? [{ id, changedAt: zone.changedAt }] : [];
-      })
-      : changedSelection ? [] : previous.activeZones;
     const state: State = { version: 1, zoneKey, observedSince, occupancy, activeZones, house, fired: [...fired] };
     const deadlines: number[] = [];
     if (sourcesKnown && idle !== null) {
-      const { awayMinutes, nightMinutes, vacationMinutes } = this.config;
-      deadlines.push(...[awayMinutes, nightMinutes, vacationMinutes, ...this.durations]
+      const { awayMinutes, nightMinutes } = this.config;
+      deadlines.push(...[awayMinutes, nightMinutes, ...this.durations]
         .map(minutes => idle + minutes * MINUTE));
     }
+    const vacationAt = vacationDeadline(house, this.config);
+    if (vacationAt !== null) deadlines.push(vacationAt);
     this.scheduler.arm(now, deadlines, () => this.run(async () => {
       if (!this.ready || !this.api?.zones.isConnected() || (this.lastSync ?? 0) + REFRESH_INTERVAL <= Date.now()) {
         await this.loadDurations();

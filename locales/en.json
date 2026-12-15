@@ -8,7 +8,8 @@
       "registered-activity": "activity registered via Flow",
       "day-inactivity": "daytime inactivity",
       "night-inactivity": "nighttime inactivity",
-      "extended-inactivity": "extended inactivity"
+      "extended-inactivity": "extended inactivity",
+      "away-duration": "time in Away mode"
     }
   },
   "deviceHistory": {

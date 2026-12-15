@@ -12,25 +12,25 @@
 
 | Villkor | Resultat |
 | --- | --- |
-| Valda zoner aktiva | Home, förutom om huset redan är i Night och morgontiden inte har nåtts |
+| Ny aktivitet i Away | Home dagtid, Night under nattperioden när nattspärren tillåter det |
+| Aktivitet i Night dagtid | Home. Vid morgongränsen räknas en fortfarande aktiv zon |
 | Valda zoner inaktiva minst 120 minuter dagtid | Away om föregående läge är Home |
-| Valda zoner inaktiva minst 120 minuter under nattperioden | Night om föregående läge är Home |
-| Valda zoner inaktiva minst 1 440 minuter | Vacation, med prioritet över Away och Night |
-| Away och nattperioden börjar | Away kvarstår tills ny aktivitet eller Vacation-gränsen nås |
-| Night och morgontiden nås utan aktivitet | Night kvarstår tills aktivitet registreras eller Vacation-gränsen nås |
-| Vacation och inaktiviteten fortsätter | Vacation kvarstår |
+| Valda zoner inaktiva minst 120 minuter under nattperioden | Night om föregående läge är Home och nattspärren har löpt ut |
+| Huset har varit i Away i minst 1 440 minuter | Vacation. Ny aktivitet har företräde vid samma utvärdering |
+| Night och morgontiden nås utan aktivitet | Night kvarstår tills aktivitet registreras under dagtid |
+| Home väljs på enheten eller i Flow | Automatisk övergång till Night kan ske tidigast vid nästa nattstart |
 | Night väljs på enheten eller i Flow före nattperioden | Night kvarstår trots aktivitet fram till nästa morgontid |
 
-Tidsgränserna gäller **sammanhängande** inaktivitet. Klockslaget när regeln utvärderas avgör om dag- eller nattgränsen gäller. Nattperioden inkluderar starttiden och slutar precis vid sluttiden. Standard är 22.00–06.00 i tidszonen som Homey är inställd på. Båda kortare gränserna och Vacation-gränsen är separata inställningar.
+Borta- och nattgränserna gäller **sammanhängande** inaktivitet. Semestergränsen gäller förfluten tid i **Away**. Samtliga tre gränser går att konfigurera. Nattperioden inkluderar starttiden och slutar precis vid sluttiden. Standard är 22.00–06.00 i tidszonen som Homey är inställd på.
 
-När huset redan är i Night behålls läget fram till morgontiden oavsett zonaktivitet eller aktivitetspuls från Flow. Vid morgontiden räknas en fortfarande aktiv zon direkt. Är alla zoner inaktiva behålls Night tills ny aktivitet registreras, med prioritet för Vacation-gränsen.
+När huset ligger i Away kräver en aktivitetsstyrd övergång en ny zonaktivering eller **Register activity**. Om nästa nattstart ännu inte har passerat efter ett val av Home leder aktiviteten till Home även under nattperioden.
 
 ## Flow, historik och återstart
 
 - Den virtuella enheten och **Set home mode** kan sätta ett nytt husläge. Efter valet fortsätter automatiken.
 - Tillhandahåll alla åtta kort i README, både för lägen och närvaro. En inaktivitetsgräns körs en gång per sammanhängande period och argumentvärde. Flow-kort med samma gräns matchas vid samma händelse. Om en ny gräns läggs till när den redan har passerats, utlöses den vid nästa utvärdering.
 - **Occupancy changed** körs när appen observerar en ny känd närvarostatus. Okänd status exponeras i den virtuella enheten och taggarna. **Occupancy detected** körs vid övergång till aktiv närvaro och för **Register activity**. Vid en manuell puls representerar närvarotaggarna fortfarande zonernas status.
-- Spara husläge, tid för ett explicit valt Night, kända närvarotider och nådda inaktivitetsgränser över omstarter.
+- Spara husläge, tid för ett explicit valt Home eller Night, kända närvarotider och nådda inaktivitetsgränser över omstarter.
 - Visa senaste faktiska huslägesbytet på den virtuella enheten med Homeys lokala tid, översatta lägen och orsak. Val av samma läge skapar ingen ny historikpost.
 - Visa de 100 senaste faktiska lägesbytena med tid, föregående och nytt läge samt orsak. Visa även tillgängliga och saknade zoner, senaste lyckade avläsning, fel och aktuell närvarostatus.
 - Skriv en post i Homeys Timeline vid varje faktiskt huslägesbyte med det nya läget och den utlösande källan. Skilj på zonaktivitet, inaktivitetsregler, läge valt på enheten eller via Flow och aktivitet registrerad via Flow.

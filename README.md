@@ -9,11 +9,13 @@ Occupancy Sensor använder Homeys inbyggda zonaktivitet för att följa närvaro
 3. Lägg till den virtuella enheten **Occupancy Sensor** under Enheter för att se husläge och närvarostatus (Occupied, Unoccupied eller Unknown). Du kan välja husläge direkt på enheten. Flow-korten fungerar även utan den virtuella enheten.
 4. Använd **Home mode changed to a specific mode** i ett Flow för att reagera på exempelvis Away.
 
-Minst en aktiv vald zon ger närvaro. När alla valda zoner blir inaktiva börjar inaktivitetstiden räknas. Standardvärdena är två timmars inaktivitet för Away dagtid eller Night under nattperioden, och 24 timmar för Vacation. Nattperioden är 22.00–06.00 enligt Homeys tidszon. Om husläget redan är Night behålls det trots aktivitet fram till morgontiden. Är en vald zon då aktiv växlar appen till Home utan att vänta på ny rörelse. Annars väntar den på aktivitet. Lång inaktivitet kan fortfarande ge Vacation. Morgontiden och inaktivitetsgränserna kan ändras i appinställningarna. Semestergränsen väljs i timmar, med snabbval för 24, 48 och 72 timmar. Äldre minutvärden bevaras tills reglaget eller ett snabbval ändras.
+Minst en aktiv vald zon ger närvaro. När alla valda zoner blir inaktiva börjar inaktivitetstiden räknas. Som standard kan två timmars inaktivitet växla **Home** till **Away** dagtid eller **Night** under nattperioden. Nattperioden är 22.00–06.00 enligt Homeys tidszon.
 
-Välj husläge på enheten eller med **Set home mode** i ett Flow. Automatiken fortsätter efter valet. Du kan till exempel välja **Night** kl. 21.00 och röra dig hemma fram till morgontiden kl. 06.00. Appinställningarna visar anslutningsstatus, senaste aktivitet och de 100 senaste huslägesbytena.
+Välj husläge på enheten eller med **Set home mode** i ett Flow. Om du väljer **Home** kl. 04.00 kan automatiken tidigast växla tillbaka till **Night** vid nästa nattstart kl. 22.00. Om du väljer **Night** kl. 21.00 hålls nattläget trots rörelse fram till morgontiden. Är en vald zon då aktiv växlar appen till **Home**. Annars väntar den på aktivitet under dagtid.
 
-På den virtuella enheten visar **Senaste lägesbyte** det senaste bytet med lokal tid och orsak. Hela listan med upp till 100 byten finns kvar i appinställningarna. Vid varje huslägesbyte visar Homeys Timeline det nya läget och källan. Källan kan vara zonaktivitet, inaktivitet dagtid eller nattetid, långvarig inaktivitet, ett läge valt på enheten eller via Flow eller aktivitet registrerad via Flow.
+Från **Away** ger ny aktivitet **Home** dagtid eller **Night** under nattperioden. Efter 24 timmar i **Away** går huset över till **Vacation**. Tiden räknas från lägesbytet till **Away** och går att ändra i appinställningarna, med snabbval för 24, 48 och 72 timmar. Äldre minutvärden bevaras tills reglaget eller ett snabbval ändras.
+
+På den virtuella enheten visar **Senaste lägesbyte** det senaste bytet med lokal tid och orsak. Hela listan med upp till 100 byten finns kvar i appinställningarna. Vid varje huslägesbyte visar Homeys Timeline det nya läget och källan. Källan kan vara zonaktivitet, inaktivitet dagtid eller nattetid, tid i Away, ett läge valt på enheten eller via Flow eller aktivitet registrerad via Flow.
 
 ## Flow-kort
 

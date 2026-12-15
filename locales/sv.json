@@ -8,7 +8,8 @@
       "registered-activity": "aktivitet registrerad via Flow",
       "day-inactivity": "inaktivitet dagtid",
       "night-inactivity": "inaktivitet under nattperioden",
-      "extended-inactivity": "långvarig inaktivitet"
+      "extended-inactivity": "långvarig inaktivitet",
+      "away-duration": "tid i Borta"
     }
   },
   "deviceHistory": {

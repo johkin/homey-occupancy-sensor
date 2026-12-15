@@ -251,8 +251,68 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
         await app.onUninit();
       }
     });
+    await t.test('keeps Home selected at 04:00 until the next night start, including after a restart', async () => {
+      await startNight(['hall']);
+      now = Date.UTC(2026, 0, 2, 4);
+      zone = { ...zone, active: false, activeLastUpdated: new Date(now - 3 * MINUTE).toISOString() };
+      app = await start();
+      await getCard('set_mode').run({ mode: 'Home' });
+      await app.onUninit();
+      now += MINUTE;
+      app = await start();
+      assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+      now = Date.UTC(2026, 0, 2, 22);
+      zoneUpdate(false);
+      await setImmediate();
+      assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+      await app.onUninit();
+    });
+
+    await t.test('starts the Vacation timer in Away and retains it across restart', async st => {
+      const hour = 60 * MINUTE;
+      now = Date.UTC(2026, 0, 3, 10);
+      data.delete('occupancyState');
+      data.set('occupancyConfig', { zoneIds: ['hall'], awayMinutes: 120 });
+      zone = { ...zone, active: false, activeLastUpdated: new Date(now).toISOString() };
+      st.mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        app = await start();
+        now += 2 * hour;
+        zoneUpdate(false);
+        await setImmediate();
+        const awayAt = now;
+        assert.equal(await getCard('mode_is').run({ mode: 'Away' }), true);
+        now = Date.UTC(2026, 0, 3, 22);
+        zoneUpdate(false);
+        await setImmediate();
+        assert.equal(await getCard('mode_is').run({ mode: 'Away' }), true);
+        await app.onUninit();
+
+        now = awayAt + 24 * hour - MINUTE;
+        app = await start();
+        assert.equal(await getCard('mode_is').run({ mode: 'Away' }), true);
+        now += MINUTE;
+        st.mock.timers.tick(MINUTE);
+        await setImmediate();
+        assert.equal(await getCard('mode_is').run({ mode: 'Vacation' }), true);
+        assert.equal(timeline.at(-1), 'Husläget ändrades till **Vacation** (tid i Borta).');
+
+        now = Date.UTC(2026, 0, 4, 23);
+        await getCard('set_mode').run({ mode: 'Away' });
+        now += MINUTE;
+        zoneUpdate(true);
+        await setImmediate();
+        assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+      } finally {
+        await app.onUninit();
+      }
+    });
+
     await t.test('upgrades a paired device and keeps automatic mode evaluation after a selection', async () => {
       timeZone = 'Europe/Stockholm';
+      now = Date.UTC(2026, 0, 5, 6);
+      data.delete('occupancyState');
+      zone = { ...zone, active: true, activeLastUpdated: new Date(now - MINUTE).toISOString() };
       app = await start();
       const createDevice = async (target, capabilities) => {
         const device = new Device();
@@ -286,6 +346,11 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       assert.match(control.values.get('last_mode_change'), /^Hemma → Borta · .*07:00 · läge valt via enheten$/u);
       assert.equal(fired.filter(event => event.id === 'mode_changed').at(-1)?.tokens.mode, 'Away');
       assert.equal(timeline.at(-1), 'Husläget ändrades till **Away** (läge valt via enheten).');
+      zoneUpdate(true);
+      await setImmediate();
+      assert.equal(control.values.get('house_mode'), 'Away');
+      zoneUpdate(false);
+      now += 1;
       zoneUpdate(true);
       await setImmediate();
       assert.equal(control.values.get('house_mode'), 'Home');
