@@ -5,7 +5,7 @@ import { createRequire, registerHooks } from 'node:module';
 import { setImmediate } from 'node:timers/promises';
 import { URL } from 'node:url';
 import { test } from 'node:test';
-import { MINUTE } from '../.homeybuild/src/config.js';
+import { MINUTE, modes } from '../.homeybuild/src/config.js';
 
 test('Homey wiring handles zone events, Flow arguments, virtual status, early Night and restart', async t => {
   const appRequire = createRequire(new URL('../.homeybuild/app.js', import.meta.url));
@@ -268,6 +268,25 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       await app.onUninit();
     });
 
+    await t.test('allows an explicit selection between any two modes at night with inactive zones', async () => {
+      await startNight(['hall']);
+      now = Date.UTC(2026, 0, 2, 4);
+      zone = { ...zone, active: false, activeLastUpdated: new Date(now - 3 * MINUTE).toISOString() };
+      app = await start();
+      for (const previous of modes) {
+        for (const mode of modes) {
+          if (previous === mode) continue;
+          await getCard('set_mode').run({ mode: previous });
+          assert.equal(await getCard('mode_is').run({ mode: previous }), true);
+          await getCard('set_mode').run({ mode });
+          assert.equal(await getCard('mode_is').run({ mode }), true);
+          const change = data.get('occupancyState').house.history.at(-1);
+          assert.deepEqual(change, { previous, mode, at: now, reason: 'manual' });
+        }
+      }
+      await app.onUninit();
+    });
+
     await t.test('starts the Vacation timer in Away and retains it across restart', async st => {
       const hour = 60 * MINUTE;
       now = Date.UTC(2026, 0, 3, 10);
@@ -365,6 +384,11 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       assert.deepEqual(control.added, []);
       assert.deepEqual(control.removed, []);
       assert.equal(control.values.get('last_mode_change'), latestChange);
+      for (const mode of ['Night', 'Vacation', 'Away', 'Home']) {
+        await control.listeners.get('house_mode')(mode);
+        assert.equal(control.values.get('house_mode'), mode);
+        assert.equal(data.get('occupancyState').house.history.at(-1)?.reason, 'manual-device');
+      }
       await control.device.onUninit();
     });
   } finally {

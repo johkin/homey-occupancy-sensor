@@ -27,7 +27,7 @@ När huset ligger i Away kräver en aktivitetsstyrd övergång en ny zonaktiveri
 
 ## Flow, historik och återstart
 
-- Den virtuella enheten och **Set home mode** kan sätta ett nytt husläge. Efter valet fortsätter automatiken.
+- Den virtuella enheten och **Set home mode** kan byta direkt från vilket husläge som helst till vilket som helst av de fyra huslägena. Tids- och aktivitetsregler gäller för de automatiska byten som kan följa.
 - Tillhandahåll alla åtta kort i README, både för lägen och närvaro. En inaktivitetsgräns körs en gång per sammanhängande period och argumentvärde. Flow-kort med samma gräns matchas vid samma händelse. Om en ny gräns läggs till när den redan har passerats, utlöses den vid nästa utvärdering.
 - **Occupancy changed** körs när appen observerar en ny känd närvarostatus. Okänd status exponeras i den virtuella enheten och taggarna. **Occupancy detected** körs vid övergång till aktiv närvaro och för **Register activity**. Vid en manuell puls representerar närvarotaggarna fortfarande zonernas status.
 - Spara husläge, tid för ett explicit valt Home eller Night, kända närvarotider och nådda inaktivitetsgränser över omstarter.

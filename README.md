@@ -11,7 +11,7 @@ Occupancy Sensor använder Homeys inbyggda zonaktivitet för att följa närvaro
 
 Minst en aktiv vald zon ger närvaro. När alla valda zoner blir inaktiva börjar inaktivitetstiden räknas. Som standard kan två timmars inaktivitet växla **Home** till **Away** dagtid eller **Night** under nattperioden. Nattperioden är 22.00–06.00 enligt Homeys tidszon.
 
-Välj husläge på enheten eller med **Set home mode** i ett Flow. Om du väljer **Home** kl. 04.00 kan automatiken tidigast växla tillbaka till **Night** vid nästa nattstart kl. 22.00. Om du väljer **Night** kl. 21.00 hålls nattläget trots rörelse fram till morgontiden. Är en vald zon då aktiv växlar appen till **Home**. Annars väntar den på aktivitet under dagtid.
+På enheten och med **Set home mode** i ett Flow kan du byta direkt mellan alla fyra huslägen. Tid och zonaktivitet styr de automatiska byten som kan följa. Om du väljer **Home** kl. 04.00 kan automatiken tidigast växla tillbaka till **Night** vid nästa nattstart kl. 22.00. Om du väljer **Night** kl. 21.00 hålls nattläget trots rörelse fram till morgontiden. Är en vald zon då aktiv växlar appen till **Home**. Annars väntar den på aktivitet under dagtid.
 
 Från **Away** ger ny aktivitet **Home** dagtid eller **Night** under nattperioden. Efter 24 timmar i **Away** går huset över till **Vacation**. Tiden räknas från lägesbytet till **Away** och går att ändra i appinställningarna, med snabbval för 24, 48 och 72 timmar. Äldre minutvärden bevaras tills reglaget eller ett snabbval ändras.
 
