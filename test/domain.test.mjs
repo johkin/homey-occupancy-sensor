@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { defaults, isNight, MINUTE, parseConfig } from '../.homeybuild/src/config.js';
+import { defaults, isNight, MINUTE, nextMorning, parseConfig } from '../.homeybuild/src/config.js';
 import { evaluate, change } from '../.homeybuild/src/mode.js';
 import { initialOccupancy, observe } from '../.homeybuild/src/occupancy.js';
 import { combineZones, readZone, zonePath } from '../.homeybuild/src/zone-manager.js';
 import { SettingsStore } from '../.homeybuild/src/settings-store.js';
 
-const home = { mode: 'Home', manual: false, history: [] };
+const home = { mode: 'Home', nightSetAt: null, history: [] };
 const inactive = { ...initialOccupancy, active: false, inactiveSince: 0 };
 const active = { ...initialOccupancy, active: true, activeSince: 0 };
 
@@ -87,20 +87,30 @@ test('keeps Night until morning and requires current activity to return Home', (
   assert.equal(evaluate(night, active, config, morning, 8 * 60 * MINUTE).mode, 'Home');
   assert.equal(evaluate(night, inactive, config, morning, 8 * 60 * MINUTE).mode, 'Night');
   assert.equal(evaluate(night, inactive, config, morning, 8 * 60 * MINUTE, true).mode, 'Home');
-  assert.equal(evaluate({ ...night, manual: true }, active, config, morning, 8 * 60 * MINUTE).mode, 'Night');
 });
 
-test('keeps manual override and timestamps across restart and reevaluates when resumed', () => {
+test('finds the next morning on the local calendar', () => {
+  assert.equal(nextMorning('2026-01-31T21:00', '06:00'), '2026-02-01T06:00');
+  assert.equal(nextMorning('2026-02-01T05:59', '06:00'), '2026-02-01T06:00');
+  assert.equal(nextMorning('2026-02-01T06:00', '06:00'), '2026-02-02T06:00');
+  assert.equal(nextMorning('2026-02-01T08:00', '13:00'), '2026-02-01T13:00');
+});
+
+test('migrates manual state and retains a selected Night, history and inactivity on restart', () => {
   const memory = new Map();
   const storage = { get: key => memory.get(key), set: (key, value) => memory.set(key, JSON.parse(JSON.stringify(value))) };
   const store = new SettingsStore(storage);
-  const house = change({ ...home, manual: true }, 'Away', 'manual', 4);
-  store.save({ ...store.load(0), house, occupancy: inactive, fired: [5] });
-  const restarted = new SettingsStore(storage).load(1500 * MINUTE);
-  assert.deepEqual(restarted.house.history[0], { previous: 'Home', mode: 'Away', reason: 'manual', at: 4 });
+  const state = { ...store.load(0), occupancy: inactive, fired: [5] };
+  const away = change(home, 'Away', 'manual', 4);
+  memory.set('occupancyState', { ...state, house: { mode: away.mode, history: away.history, manual: true } });
+  const restarted = store.load(1500 * MINUTE);
+  assert.deepEqual(restarted.house, away);
   assert.equal(restarted.occupancy.inactiveSince, 0);
   assert.deepEqual(restarted.fired, [5]);
-  assert.equal(evaluate(restarted.house, active, defaults, false, 1500 * MINUTE), restarted.house);
-  assert.equal(evaluate({ ...restarted.house, manual: false }, restarted.occupancy, defaults, true, 1500 * MINUTE).mode,
-    'Vacation');
+  assert.equal(evaluate(restarted.house, active, defaults, false, 1500 * MINUTE).mode, 'Home');
+
+  const night = change(home, 'Night', 'manual-device', 4);
+  memory.set('occupancyState', { ...state, house: { mode: night.mode, history: night.history, manual: true } });
+  assert.deepEqual(store.load(1500 * MINUTE).house, { ...night, nightSetAt: 4 });
+  assert.deepEqual(store.load(1600 * MINUTE).house, { ...night, nightSetAt: 4 });
 });

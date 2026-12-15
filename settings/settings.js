@@ -67,7 +67,7 @@ function onHomeyReady(Homey) {
       renderZones(data.zones);
       const occupancy = data.occupancy.active;
       const lines = [
-        `Home mode · ${data.house.mode} (${data.house.manual ? 'manual' : 'automatic'})`,
+        `Home mode · ${data.house.mode}`,
         `Occupancy · ${occupancy === null ? 'Unknown' : occupancy ? 'Occupied' : 'Unoccupied'}`,
         `Last activity · ${formatTime(data.occupancy.lastActivity)}`,
         `Inactive since · ${formatTime(data.occupancy.inactiveSince)}`,

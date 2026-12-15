@@ -1,6 +1,6 @@
 import Homey from 'homey';
 import { HomeyAPI } from 'homey-api';
-import { Config, defaults, isNight, MINUTE, Mode } from './src/config';
+import { Config, defaults, isNight, MINUTE, Mode, nextMorning } from './src/config';
 import { FlowManager } from './src/flow-manager';
 import { change, evaluate, type ModeChange } from './src/mode';
 import { idleMinutes, initialOccupancy, observe } from './src/occupancy';
@@ -21,6 +21,11 @@ interface ZoneApi {
 
 const REFRESH_INTERVAL = 5 * MINUTE;
 const ZONE_EVENTS = ['zone.create', 'zone.update', 'zone.delete'] as const;
+
+function localDateTime(format: Intl.DateTimeFormat, at: number): string {
+  const parts = Object.fromEntries(format.formatToParts(at).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
 
 class OccupancyApp extends Homey.App {
   private store!: SettingsStore;
@@ -48,7 +53,7 @@ class OccupancyApp extends Homey.App {
       mode: () => this.state.house.mode,
       setMode: mode => this.setMode(mode),
       activity: () => this.registerActivity(),
-      resume: () => this.resumeAutomatic(),
+      reevaluate: () => this.enqueue(() => this.apply()),
       update: () => this.run(async () => {
         await this.loadDurations();
         await this.apply();
@@ -166,12 +171,8 @@ class OccupancyApp extends Homey.App {
     return this.enqueue(() => this.apply({ pulse: true }));
   }
 
-  resumeAutomatic(): Promise<void> {
-    return this.enqueue(() => this.apply({ resume: true }));
-  }
-
   private async apply(command: { manualMode?: { mode: Mode; source: 'manual' | 'manual-device' }; pulse?: boolean;
-    resume?: boolean; reconcile?: boolean } = {}): Promise<void> {
+    reconcile?: boolean } = {}): Promise<void> {
     if (this.stopped) return;
     const now = Date.now();
     const previous = this.state;
@@ -195,19 +196,23 @@ class OccupancyApp extends Homey.App {
         inactiveSince: sourcesKnown && occupancy.active === false ? now : null };
     }
 
-    const localTime = new Intl.DateTimeFormat('en-GB', {
-      timeZone: this.homey.clock.getTimezone(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).format(now);
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: this.homey.clock.getTimezone(), year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    });
+    const localNow = localDateTime(clock, now);
+    const localTime = localNow.slice(11);
     let house = previous.house;
     if (command.manualMode) {
       const { mode, source } = command.manualMode;
-      house = change({ ...house, manual: true }, mode, source, now);
-    } else {
-      if (command.resume) house = { ...house, manual: false };
-      if (sourcesKnown || command.pulse) {
-        const knownOccupancy = sourcesKnown ? occupancy : { ...initialOccupancy, lastActivity: occupancy.lastActivity };
-        house = evaluate(house, knownOccupancy, this.config, isNight(localTime, this.config), now, command.pulse);
-      }
+      house = change(house, mode, source, now);
+      if (mode === 'Night') house = { ...house, nightSetAt: now };
+    } else if (sourcesKnown || command.pulse) {
+      const knownOccupancy = sourcesKnown ? occupancy : { ...initialOccupancy, lastActivity: occupancy.lastActivity };
+      const beforeMorning = house.nightSetAt !== null
+        && localNow < nextMorning(localDateTime(clock, house.nightSetAt), this.config.nightEnd);
+      house = evaluate(house, knownOccupancy, this.config, beforeMorning || isNight(localTime, this.config),
+        now, command.pulse);
     }
 
     const idle = occupancy.inactiveSince;
@@ -294,7 +299,6 @@ class OccupancyApp extends Homey.App {
     const values = {
       occupancy_status: status,
       house_mode: this.state.house.mode,
-      mode_control: this.state.house.manual ? 'manual' : 'automatic',
       last_mode_change: this.lastModeChange(),
     };
     for (const [capability, value] of Object.entries(values)) {

@@ -10,21 +10,20 @@ export interface ModeChange {
 
 export interface House {
   mode: Mode;
-  manual: boolean;
+  nightSetAt: number | null;
   history: ModeChange[];
 }
 
 export function change(house: House, mode: Mode, reason: ModeChange['reason'], now: number): House {
   if (mode === house.mode) return house;
   return {
-    ...house, mode,
+    ...house, mode, nightSetAt: null,
     history: [...house.history.slice(-99), { previous: house.mode, mode, reason, at: now }],
   };
 }
 
 export function evaluate(house: House, occupancy: Occupancy, config: Config, night: boolean,
   now: number, activityPulse = false): House {
-  if (house.manual) return house;
   if (occupancy.active === true || activityPulse) {
     if (house.mode === 'Night' && night) return house;
     return change(house, 'Home', activityPulse ? 'registered-activity' : 'activity', now);

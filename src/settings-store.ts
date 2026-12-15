@@ -32,10 +32,19 @@ export class SettingsStore {
 
   load(now: number): State {
     const stored = this.settings.get(STATE_KEY) as State | null;
-    if (stored?.version === 1) return stored;
+    if (stored?.version === 1) {
+      if (stored.house.nightSetAt !== undefined) return stored;
+      const { mode, history } = stored.house;
+      const latest = history.at(-1);
+      const nightSetAt = mode === 'Night' && latest?.mode === 'Night'
+        && (latest.reason === 'manual' || latest.reason === 'manual-device') ? latest.at : null;
+      const migrated = { ...stored, house: { mode, history, nightSetAt } };
+      this.save(migrated);
+      return migrated;
+    }
     return {
       version: 1, zoneKey: '', observedSince: now, occupancy: initialOccupancy, fired: [],
-      house: { mode: 'Home', manual: false, history: [] },
+      house: { mode: 'Home', nightSetAt: null, history: [] },
     };
   }
 

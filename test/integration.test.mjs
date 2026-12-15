@@ -7,7 +7,7 @@ import { URL } from 'node:url';
 import { test } from 'node:test';
 import { MINUTE } from '../.homeybuild/src/config.js';
 
-test('Homey wiring handles zone events, Flow arguments, virtual status, override and restart', async t => {
+test('Homey wiring handles zone events, Flow arguments, virtual status, early Night and restart', async t => {
   const appRequire = createRequire(new URL('../.homeybuild/app.js', import.meta.url));
   const { HomeyAPI } = appRequire('homey-api');
   const mockSdk = new URL('./fixtures/homey.mjs', import.meta.url).href;
@@ -20,7 +20,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
   const [{ default: App }, { default: Device }] = await Promise.all([
     import('../.homeybuild/app.js'), import('../.homeybuild/drivers/occupancy/device.js'),
   ]).finally(() => hooks.deregister());
-  let now = Date.UTC(2026, 0, 1, 10);
+  let now = Date.UTC(2026, 0, 1, 20, 58);
   let timeZone = 'UTC';
   t.mock.method(Date, 'now', () => now);
 
@@ -128,7 +128,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     await app.onUninit();
     app = await start();
     assert.equal(timeline.length, 2);
-    assert.equal(timeline.at(-1), 'Husläget ändrades till **Night** (manuell överstyrning via Flow).');
+    assert.equal(timeline.at(-1), 'Husläget ändrades till **Night** (läge valt via Flow).');
     assert.equal(fired.filter(event => event.id === 'no_activity').length, 1);
     assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
 
@@ -136,7 +136,11 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
     await setImmediate();
     assert.equal(tags.get('occupied'), true);
     assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+    await getCard('register_activity').run();
     await getCard('resume_automatic').run();
+    assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
+    now = Date.UTC(2026, 0, 2, 6);
+    zoneUpdate(true);
     await setImmediate();
     assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
     assert.equal(timeline.at(-1), 'Husläget ändrades till **Home** (zonaktivitet).');
@@ -248,7 +252,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
         await app.onUninit();
       }
     });
-    await t.test('upgrades a paired device with a manual picker and automatic resume', async () => {
+    await t.test('upgrades a paired device and keeps automatic mode evaluation after a selection', async () => {
       timeZone = 'Europe/Stockholm';
       app = await start();
       const createDevice = async (target, capabilities) => {
@@ -256,9 +260,11 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
         const values = new Map();
         const listeners = new Map();
         const added = [];
+        const removed = [];
         device.homey = { app: target };
         device.hasCapability = id => capabilities.has(id);
         device.addCapability = async id => { added.push(id); capabilities.add(id); };
+        device.removeCapability = async id => { removed.push(id); capabilities.delete(id); };
         device.registerCapabilityListener = (id, listener) => listeners.set(id, listener);
         device.getCapabilityValue = id => values.get(id);
         device.setCapabilityValue = async (id, value) => {
@@ -267,42 +273,34 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
         };
         await device.onInit();
         await setImmediate();
-        return { device, values, listeners, added };
+        return { device, values, listeners, added, removed };
       };
-      const capabilities = new Set(['house_mode', 'occupancy_status']);
+      const capabilities = new Set(['house_mode', 'occupancy_status', 'mode_control', 'button.resume_automatic']);
       let control = await createDevice(app, capabilities);
-      assert.deepEqual(control.added, ['mode_control', 'button.resume_automatic', 'last_mode_change']);
-      assert.equal(control.values.get('mode_control'), 'automatic');
+      assert.deepEqual(control.added, ['last_mode_change']);
+      assert.deepEqual(control.removed, ['mode_control', 'button.resume_automatic']);
       assert.equal(control.values.get('occupancy_status'), 'occupied');
       const setMode = control.listeners.get('house_mode');
       await assert.rejects(() => setMode('invalid'), /Invalid home mode/);
       await setMode('Away');
       assert.equal(control.values.get('house_mode'), 'Away');
-      assert.equal(control.values.get('mode_control'), 'manual');
-      const lastChange = control.values.get('last_mode_change');
-      assert.match(lastChange, /^Hemma → Borta · .*07:00 · manuell överstyrning via enheten$/u);
+      assert.match(control.values.get('last_mode_change'), /^Hemma → Borta · .*07:00 · läge valt via enheten$/u);
       assert.equal(fired.filter(event => event.id === 'mode_changed').at(-1)?.tokens.mode, 'Away');
-      assert.equal(timeline.at(-1), 'Husläget ändrades till **Away** (manuell överstyrning via enheten).');
+      assert.equal(timeline.at(-1), 'Husläget ändrades till **Away** (läge valt via enheten).');
+      zoneUpdate(true);
+      await setImmediate();
+      assert.equal(control.values.get('house_mode'), 'Home');
+      const latestChange = control.values.get('last_mode_change');
+      assert.match(latestChange, /^Borta → Hemma · .*07:00 · zonaktivitet$/u);
+      await control.listeners.get('house_mode')('Home');
+      assert.equal(control.values.get('last_mode_change'), latestChange);
       await control.device.onUninit();
       await app.onUninit();
       app = await start();
       control = await createDevice(app, capabilities);
       assert.deepEqual(control.added, []);
-      assert.equal(control.values.get('last_mode_change'), lastChange);
-      assert.equal(control.values.get('mode_control'), 'manual');
-      assert.equal(control.values.get('house_mode'), 'Away');
-      await control.listeners.get('button.resume_automatic')();
-      assert.equal(control.values.get('mode_control'), 'automatic');
-      assert.equal(control.values.get('house_mode'), 'Home');
-      const resumedChange = control.values.get('last_mode_change');
-      assert.match(resumedChange, /^Borta → Hemma · .*07:00 · zonaktivitet$/u);
-      const eventCount = data.get('occupancyState').house.history.length;
-      await control.listeners.get('house_mode')('Home');
-      assert.equal(control.values.get('mode_control'), 'manual');
-      await control.listeners.get('button.resume_automatic')();
-      assert.equal(control.values.get('mode_control'), 'automatic');
-      assert.equal(control.values.get('last_mode_change'), resumedChange);
-      assert.equal(data.get('occupancyState').house.history.length, eventCount);
+      assert.deepEqual(control.removed, []);
+      assert.equal(control.values.get('last_mode_change'), latestChange);
       await control.device.onUninit();
     });
   } finally {

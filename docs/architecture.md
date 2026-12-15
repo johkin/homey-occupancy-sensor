@@ -24,7 +24,7 @@ flowchart LR
 
 - `src/zone-manager.ts` tolkar API-objekten, aggregerar valda zoner och bygger hierarkiska sökvägar. En vald föräldrazon bidrar med den aktivitet som Homey redan rapporterar för den zonen. Appen lägger inte automatiskt till underliggande zoner i urvalet.
 - `src/occupancy.ts` reducerar zonbilden till närvarostatus och lagrar start och slut för sammanhängande aktivitet. Senaste aktivitet avser den senaste observerade starten eller slutet för samlad zonaktivitet, eller ett explicit registrerat aktivitetstillfälle.
-- `src/mode.ts` utvärderar husläget från närvaro, utvärderingstid, tidsperiod, inställningar och manuellt lås. Domänmodulerna importerar varken Homey SDK eller Web API.
+- `src/mode.ts` utvärderar husläget från närvaro, utvärderingstid, tidsperiod och inställningar. Domänmodulerna importerar varken Homey SDK eller Web API.
 - `app.ts` äger adapter och seriell kö för zonhändelser, Flow-åtgärder, konfigurationsbyten och schemalagda omvärderingar. `src/scheduler.ts` väcker appen vid nästa gräns eller minutskifte för att följa Homeys lokala tid, inklusive sommartid.
 - `src/settings-store.ts` använder ett versionsmärkt tillståndsdokument i Homeys persistenta applagring. Ett lägesbyte, dess tidsstämpel och historikpost sparas tillsammans. `src/flow-manager.ts` publicerar ögonblicksbilder, matchar Flow-argument och exponerar globala taggar. Enheten speglar appens tillstånd, oberoende av var den placeras.
 

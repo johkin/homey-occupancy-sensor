@@ -11,15 +11,10 @@
   "capabilities": [
     "occupancy_status",
     "house_mode",
-    "mode_control",
-    "last_mode_change",
-    "button.resume_automatic"
+    "last_mode_change"
   ],
   "capabilitiesOptions": {
-    "last_mode_change": { "preventInsights": true, "preventTag": true },
-    "button.resume_automatic": {
-      "title": { "en": "Resume automatic control", "sv": "Återgå till automatik" }
-    }
+    "last_mode_change": { "preventInsights": true, "preventTag": true }
   },
   "images": {
     "small": "/drivers/occupancy/assets/images/small.png",

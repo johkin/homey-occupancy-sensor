@@ -47,3 +47,13 @@ export function isNight(localTime: string, config: Config): boolean {
     ? localTime >= nightStart && localTime < nightEnd
     : localTime >= nightStart || localTime < nightEnd;
 }
+
+export function nextMorning(localDateTime: string, nightEnd: string): string {
+  const [day, time] = localDateTime.split('T');
+  if (time < nightEnd) return `${day}T${nightEnd}`;
+
+  // Advance the calendar date independently of timezone offsets and daylight saving.
+  const nextDay = new Date(`${day}T00:00:00Z`);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return `${nextDay.toISOString().slice(0, 10)}T${nightEnd}`;
+}

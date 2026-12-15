@@ -493,8 +493,8 @@
       },
       {
         "title": {
-          "en": "Resume automatic mode management",
-          "sv": "Återuppta automatiska huslägesbyten"
+          "en": "Evaluate home mode now",
+          "sv": "Utvärdera husläget nu"
         },
         "id": "resume_automatic"
       },
@@ -565,20 +565,12 @@
       "capabilities": [
         "occupancy_status",
         "house_mode",
-        "mode_control",
-        "last_mode_change",
-        "button.resume_automatic"
+        "last_mode_change"
       ],
       "capabilitiesOptions": {
         "last_mode_change": {
           "preventInsights": true,
           "preventTag": true
-        },
-        "button.resume_automatic": {
-          "title": {
-            "en": "Resume automatic control",
-            "sv": "Återgå till automatik"
-          }
         }
       },
       "images": {
@@ -649,32 +641,6 @@
         "en": "Last mode change",
         "sv": "Senaste lägesbyte"
       },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
-    "mode_control": {
-      "type": "enum",
-      "title": {
-        "en": "Mode control",
-        "sv": "Lägesstyrning"
-      },
-      "values": [
-        {
-          "id": "automatic",
-          "title": {
-            "en": "Automatic",
-            "sv": "Automatik"
-          }
-        },
-        {
-          "id": "manual",
-          "title": {
-            "en": "Manual",
-            "sv": "Manuellt"
-          }
-        }
-      ],
       "getable": true,
       "setable": false,
       "uiComponent": "sensor"
