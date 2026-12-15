@@ -99,6 +99,8 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, override
 
     zoneUpdate(false);
     await setImmediate();
+    assert.equal(device.get('occupancy_status'), 'unoccupied');
+    assert.equal(device.get('house_mode'), 'Home');
     now += 2 * MINUTE;
     zoneUpdate(false);
     await setImmediate();

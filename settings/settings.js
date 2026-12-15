@@ -43,7 +43,7 @@ function onHomeyReady(Homey) {
       const occupancy = data.occupancy.active;
       const lines = [
         `Home mode · ${data.house.mode} (${data.house.manual ? 'manual' : 'automatic'})`,
-        `Occupancy · ${occupancy === null ? 'Unknown' : occupancy ? 'Occupied' : 'Inactive'}`,
+        `Occupancy · ${occupancy === null ? 'Unknown' : occupancy ? 'Occupied' : 'Unoccupied'}`,
         `Last activity · ${formatTime(data.occupancy.lastActivity)}`,
         `Inactive since · ${formatTime(data.occupancy.inactiveSince)}`,
         `Inactivity · ${occupancy === false ? `${data.inactivityMinutes} min` : '—'}`,

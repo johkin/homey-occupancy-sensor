@@ -5,7 +5,7 @@
 - Användaren väljer Homey-zoner med hjälp av deras namn och hierarki. Identiteten lagras med zon-ID, så att namnbyten inte ändrar urvalet.
 - Minst en aktiv vald zon ger närvaro. Samtliga valda zoner måste vara kända och inaktiva för att inaktivitet ska räknas. Tomt zonurval, saknade zoner utan en känd aktiv vald zon eller otillgängligt zon-API ger okänd närvaro. Nytt zonurval startar en ny observationsperiod.
 - Inaktivitet räknas från när den sista valda zonen blev inaktiv. Homeys zonstatus och dess tidsstämplar försonas med sparat tillstånd vid omstart.
-- Virtuell enhet med Occupied, Inactive eller Unknown och aktuellt husläge. Närvaron kan ändras även när husläget ligger kvar.
+- Virtuell enhet med Occupied, Unoccupied eller Unknown och aktuellt husläge. Närvaron kan ändras även när husläget ligger kvar.
 - Appen ska köras lokalt på Homey Pro med SDK v3 och TypeScript. Hemautomationens åtgärder tillhör användarens Flows.
 
 ## Automatiska lägesbyten

@@ -265,7 +265,7 @@ class OccupancyApp extends Homey.App {
 
   private async updateDevice(device: Homey.Device): Promise<void> {
     const active = this.ready && this.api?.zones.isConnected() ? this.state.occupancy.active : null;
-    const status = active === null ? 'unknown' : active ? 'occupied' : 'inactive';
+    const status = active === null ? 'unknown' : active ? 'occupied' : 'unoccupied';
     const values = { occupancy_status: status, house_mode: this.state.house.mode };
     for (const [capability, value] of Object.entries(values)) {
       if (device.getCapabilityValue(capability) !== value) {

@@ -643,10 +643,10 @@
           }
         },
         {
-          "id": "inactive",
+          "id": "unoccupied",
           "title": {
-            "en": "Inactive",
-            "sv": "Inaktiv"
+            "en": "Unoccupied",
+            "sv": "Ingen närvaro"
           }
         },
         {
