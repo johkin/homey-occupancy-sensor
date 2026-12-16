@@ -42,6 +42,7 @@ class OccupancyApp extends Homey.App {
   private settingsError: string | null = null;
   private lastSync: number | null = null;
   private ready = false;
+  private syncedWhileConnected = false;
   private stopped = false;
 
   async onInit(): Promise<void> {
@@ -142,14 +143,17 @@ class OccupancyApp extends Homey.App {
         // The HTTP snapshot is usable even if real-time subscription fails.
         void api.zones.connect().catch(error => this.log('Could not subscribe to Homey zones', error));
       }
+      const connectedAtRead = api.zones.isConnected();
       const zones = await api.zones.getZones({ $cache: false, $socket: false });
       this.zones = new Map(Object.values(zones).map(readZone)
         .filter((zone): zone is Zone => zone !== null).map(zone => [zone.id, zone]));
       this.ready = true;
+      this.syncedWhileConnected = connectedAtRead && api.zones.isConnected();
       this.networkError = null;
       this.lastSync = Date.now();
     } catch (error) {
       this.ready = false;
+      this.syncedWhileConnected = false;
       this.networkError = String(error);
       this.error('Could not refresh Homey zones', error);
     }
@@ -179,6 +183,7 @@ class OccupancyApp extends Homey.App {
     const now = Date.now();
     const previous = this.state;
     const sourcesKnown = this.ready;
+    if (!this.api?.zones.isConnected()) this.syncedWhileConnected = false;
     const zoneKey = JSON.stringify(this.config.zoneIds);
     const changedSelection = zoneKey !== previous.zoneKey;
     const observedSince = changedSelection ? now : previous.observedSince;
@@ -247,9 +252,11 @@ class OccupancyApp extends Homey.App {
     const vacationAt = vacationDeadline(house, this.config);
     if (vacationAt !== null) deadlines.push(vacationAt);
     const refreshAt = (this.lastSync ?? now) + REFRESH_INTERVAL;
-    deadlines.push(refreshAt);
+    if (!this.ready || !this.syncedWhileConnected) deadlines.push(refreshAt);
     this.scheduler.arm(now, deadlines, () => this.run(async () => {
-      if (!this.ready || !this.api?.zones.isConnected() || refreshAt <= Date.now()) {
+      const realtime = this.api?.zones.isConnected() === true;
+      if (!realtime) this.syncedWhileConnected = false;
+      if (!this.ready || (!this.syncedWhileConnected && (realtime || refreshAt <= Date.now()))) {
         await this.loadDurations();
         await this.refresh();
       } else {
@@ -315,6 +322,7 @@ class OccupancyApp extends Homey.App {
     const values = {
       occupancy_status: status,
       house_mode: this.state.house.mode,
+      ...(active !== null && { occupancy_history: active }),
       last_mode_change: this.lastModeChange(),
     };
     for (const [capability, value] of Object.entries(values)) {

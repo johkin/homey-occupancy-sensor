@@ -11,10 +11,12 @@
   "capabilities": [
     "occupancy_status",
     "house_mode",
-    "last_mode_change"
+    "last_mode_change",
+    "occupancy_history"
   ],
   "capabilitiesOptions": {
-    "last_mode_change": { "preventInsights": true, "preventTag": true }
+    "last_mode_change": { "preventInsights": true, "preventTag": true },
+    "occupancy_history": { "preventTag": true }
   },
   "images": {
     "small": "/drivers/occupancy/assets/images/small.png",

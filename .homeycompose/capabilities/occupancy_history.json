@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Occupancy history",
+    "sv": "Närvarohistorik"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Occupancy detected",
+    "sv": "Närvaro upptäckt"
+  },
+  "insightsTitleFalse": {
+    "en": "All monitored zones became inactive",
+    "sv": "Alla valda zoner blev inaktiva"
+  }
+}

@@ -45,7 +45,9 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
   zones.isConnected = () => connected;
   let zone = { id: 'hall', name: 'Hall', active: true, activeLastUpdated: new Date(now).toISOString() };
   let peer;
+  let snapshotCount = 0;
   zones.getZones = async options => {
+    snapshotCount += 1;
     assert.deepEqual(options, { $cache: false, $socket: false });
     return { hall: zone, ...(peer && { peer }) };
   };
@@ -113,12 +115,14 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
     });
     await setImmediate();
     assert.equal(device.get('occupancy_status'), 'occupied');
+    assert.equal(device.get('occupancy_history'), true);
     assert.equal(device.get('last_mode_change'), 'Inga lägesbyten ännu');
     assert.deepEqual(timeline, []);
 
     zoneUpdate(false);
     await setImmediate();
     assert.equal(device.get('occupancy_status'), 'unoccupied');
+    assert.equal(device.get('occupancy_history'), false);
     assert.equal(device.get('house_mode'), 'Home');
     now += 2 * MINUTE;
     zoneUpdate(false);
@@ -335,7 +339,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       }
     });
 
-    await t.test('detects missed zone events via HTTP with or without a real-time subscription', async st => {
+    await t.test('uses zone events when subscribed and HTTP snapshots when disconnected', async st => {
       await app.onUninit();
       st.mock.timers.enable({ apis: ['setTimeout'] });
       try {
@@ -350,15 +354,20 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
           assert.equal(data.get('occupancyDiagnostics').realtime, realtime);
           assert.equal(data.get('occupancyState').occupancy.active, true);
 
+          const snapshotsAtStart = snapshotCount;
           const finalInactiveAt = now + MINUTE + 1000;
-          zone = { ...zone, active: false, activeLastUpdated: new Date(now + 1000).toISOString() };
-          now += MINUTE;
+          now += 1000;
+          zone = { ...zone, active: false, activeLastUpdated: new Date(now).toISOString() };
+          if (realtime) zones.emit('zone.update', zone);
+          now += MINUTE - 1000;
           st.mock.timers.tick(MINUTE);
           await setImmediate();
           assert.equal(data.get('occupancyState').occupancy.active, true);
 
-          peer = { ...peer, active: false, activeLastUpdated: new Date(finalInactiveAt).toISOString() };
-          now += MINUTE;
+          now = finalInactiveAt;
+          peer = { ...peer, active: false, activeLastUpdated: new Date(now).toISOString() };
+          if (realtime) zones.emit('zone.update', peer);
+          now += MINUTE - 1000;
           st.mock.timers.tick(MINUTE);
           await setImmediate();
           assert.equal(data.get('occupancyState').occupancy.active, false);
@@ -369,6 +378,20 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
           st.mock.timers.tick(MINUTE + 1000);
           await setImmediate();
           assert.equal(await getCard('mode_is').run({ mode: 'Away' }), true);
+          if (realtime) {
+            assert.equal(snapshotCount, snapshotsAtStart);
+          } else {
+            assert.ok(snapshotCount > snapshotsAtStart);
+            const snapshotsBeforeReconnect = snapshotCount;
+            now += MINUTE;
+            zone = { ...zone, active: true, activeLastUpdated: new Date(now).toISOString() };
+            subscriptionUnavailable = false;
+            connected = true;
+            st.mock.timers.tick(MINUTE);
+            await setImmediate();
+            assert.ok(snapshotCount > snapshotsBeforeReconnect);
+            assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+          }
           await app.onUninit();
         }
       } finally {
@@ -406,7 +429,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       };
       const capabilities = new Set(['house_mode', 'occupancy_status', 'mode_control', 'button.resume_automatic']);
       let control = await createDevice(app, capabilities);
-      assert.deepEqual(control.added, ['last_mode_change']);
+      assert.deepEqual(control.added, ['last_mode_change', 'occupancy_history']);
       assert.deepEqual(control.removed, ['mode_control', 'button.resume_automatic']);
       assert.equal(control.values.get('occupancy_status'), 'occupied');
       const setMode = control.listeners.get('house_mode');

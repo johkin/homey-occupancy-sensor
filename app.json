@@ -558,11 +558,15 @@
       "capabilities": [
         "occupancy_status",
         "house_mode",
-        "last_mode_change"
+        "last_mode_change",
+        "occupancy_history"
       ],
       "capabilitiesOptions": {
         "last_mode_change": {
           "preventInsights": true,
+          "preventTag": true
+        },
+        "occupancy_history": {
           "preventTag": true
         }
       },
@@ -637,6 +641,25 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor"
+    },
+    "occupancy_history": {
+      "type": "boolean",
+      "title": {
+        "en": "Occupancy history",
+        "sv": "Närvarohistorik"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Occupancy detected",
+        "sv": "Närvaro upptäckt"
+      },
+      "insightsTitleFalse": {
+        "en": "All monitored zones became inactive",
+        "sv": "Alla valda zoner blev inaktiva"
+      }
     },
     "occupancy_status": {
       "type": "enum",

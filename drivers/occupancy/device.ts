@@ -9,7 +9,9 @@ class OccupancyDevice extends Homey.Device {
     for (const id of ['mode_control', 'button.resume_automatic']) {
       if (this.hasCapability(id)) await this.removeCapability(id);
     }
-    if (!this.hasCapability('last_mode_change')) await this.addCapability('last_mode_change');
+    for (const id of ['last_mode_change', 'occupancy_history']) {
+      if (!this.hasCapability(id)) await this.addCapability(id);
+    }
     this.registerCapabilityListener('house_mode', async value => {
       if (!modes.some(mode => mode === value)) throw new Error('Invalid home mode.');
       await app.setMode(value as Mode, 'manual-device');
