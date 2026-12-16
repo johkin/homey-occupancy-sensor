@@ -13,13 +13,13 @@ interface ZoneApi {
     connect(): Promise<void>;
     disconnect(): Promise<void>;
     isConnected(): boolean;
-    getZones(options: { $cache: false }): Promise<Record<string, unknown>>;
+    getZones(options: { $cache: false; $socket: false }): Promise<Record<string, unknown>>;
     on(event: string, callback: (value: unknown) => void): void;
   };
   destroy(): void;
 }
 
-const REFRESH_INTERVAL = 5 * MINUTE;
+const REFRESH_INTERVAL = MINUTE;
 const ZONE_EVENTS = ['zone.create', 'zone.update', 'zone.delete'] as const;
 
 function localDateTime(format: Intl.DateTimeFormat, at: number): string {
@@ -106,7 +106,7 @@ class OccupancyApp extends Homey.App {
     }
   }
 
-  private async connect(): Promise<ZoneApi> {
+  private async getZoneApi(): Promise<ZoneApi> {
     if (!this.api) {
       const api: ZoneApi = await HomeyAPI.createAppAPI({ homey: this.homey });
       this.api = api;
@@ -132,14 +132,17 @@ class OccupancyApp extends Homey.App {
         });
       }
     }
-    if (!this.api.zones.isConnected()) await this.api.zones.connect();
     return this.api;
   }
 
   private async refresh(): Promise<void> {
     try {
-      const api = await this.connect();
-      const zones = await api.zones.getZones({ $cache: false });
+      const api = await this.getZoneApi();
+      if (!api.zones.isConnected()) {
+        // The HTTP snapshot is usable even if real-time subscription fails.
+        void api.zones.connect().catch(error => this.log('Could not subscribe to Homey zones', error));
+      }
+      const zones = await api.zones.getZones({ $cache: false, $socket: false });
       this.zones = new Map(Object.values(zones).map(readZone)
         .filter((zone): zone is Zone => zone !== null).map(zone => [zone.id, zone]));
       this.ready = true;
@@ -175,7 +178,7 @@ class OccupancyApp extends Homey.App {
     if (this.stopped) return;
     const now = Date.now();
     const previous = this.state;
-    const sourcesKnown = this.ready && this.api?.zones.isConnected() === true;
+    const sourcesKnown = this.ready;
     const zoneKey = JSON.stringify(this.config.zoneIds);
     const changedSelection = zoneKey !== previous.zoneKey;
     const observedSince = changedSelection ? now : previous.observedSince;
@@ -243,8 +246,10 @@ class OccupancyApp extends Homey.App {
     }
     const vacationAt = vacationDeadline(house, this.config);
     if (vacationAt !== null) deadlines.push(vacationAt);
+    const refreshAt = (this.lastSync ?? now) + REFRESH_INTERVAL;
+    deadlines.push(refreshAt);
     this.scheduler.arm(now, deadlines, () => this.run(async () => {
-      if (!this.ready || !this.api?.zones.isConnected() || (this.lastSync ?? 0) + REFRESH_INTERVAL <= Date.now()) {
+      if (!this.ready || !this.api?.zones.isConnected() || refreshAt <= Date.now()) {
         await this.loadDurations();
         await this.refresh();
       } else {
@@ -256,6 +261,8 @@ class OccupancyApp extends Homey.App {
     this.state = state;
     this.store.diagnostics({
       ready: sourcesKnown,
+      realtime: this.api?.zones.isConnected() === true,
+      selectedZoneIds: this.config.zoneIds,
       networkError: this.networkError,
       settingsError: this.settingsError,
       lastSync: this.lastSync,
@@ -303,7 +310,7 @@ class OccupancyApp extends Homey.App {
   }
 
   private async updateDevice(device: Homey.Device): Promise<void> {
-    const active = this.ready && this.api?.zones.isConnected() ? this.state.occupancy.active : null;
+    const active = this.ready ? this.state.occupancy.active : null;
     const status = active === null ? 'unknown' : active ? 'occupied' : 'unoccupied';
     const values = {
       occupancy_status: status,

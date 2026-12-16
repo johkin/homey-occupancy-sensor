@@ -36,12 +36,19 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
 
   const zones = new EventEmitter();
   let connected = false;
-  zones.connect = async () => { connected = true; };
+  let subscriptionUnavailable = false;
+  zones.connect = async () => {
+    if (subscriptionUnavailable) throw new Error('Realtime unavailable');
+    connected = true;
+  };
   zones.disconnect = async () => { connected = false; };
   zones.isConnected = () => connected;
   let zone = { id: 'hall', name: 'Hall', active: true, activeLastUpdated: new Date(now).toISOString() };
   let peer;
-  zones.getZones = async () => ({ hall: zone, ...(peer && { peer }) });
+  zones.getZones = async options => {
+    assert.deepEqual(options, { $cache: false, $socket: false });
+    return { hall: zone, ...(peer && { peer }) };
+  };
   function zoneUpdate(nextActive) {
     if (zone.active !== nextActive) zone = { ...zone, active: nextActive, activeLastUpdated: new Date(now).toISOString() };
     zones.emit('zone.update', zone);
@@ -86,6 +93,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
     for (const card of cards.values()) card.removeAllListeners('update');
     const app = new App();
     app.error = (...args) => errors.push(args);
+    app.log = () => {};
     app.homey = {
       settings, flow, notifications, __: translate,
       clock: { getTimezone: () => timeZone }, i18n: { getLanguage: () => 'sv' },
@@ -323,6 +331,49 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
         await setImmediate();
         assert.equal(await getCard('mode_is').run({ mode: 'Night' }), true);
       } finally {
+        await app.onUninit();
+      }
+    });
+
+    await t.test('detects missed zone events via HTTP with or without a real-time subscription', async st => {
+      await app.onUninit();
+      st.mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        for (const realtime of [true, false]) {
+          subscriptionUnavailable = !realtime;
+          now = Date.UTC(2026, 0, 5, 10);
+          data.delete('occupancyState');
+          data.set('occupancyConfig', { zoneIds: ['hall', 'peer'], awayMinutes: 2 });
+          zone = { ...zone, active: true, activeLastUpdated: new Date(now).toISOString() };
+          peer = { id: 'peer', name: 'Peer', active: true, activeLastUpdated: new Date(now).toISOString() };
+          app = await start();
+          assert.equal(data.get('occupancyDiagnostics').realtime, realtime);
+          assert.equal(data.get('occupancyState').occupancy.active, true);
+
+          const finalInactiveAt = now + MINUTE + 1000;
+          zone = { ...zone, active: false, activeLastUpdated: new Date(now + 1000).toISOString() };
+          now += MINUTE;
+          st.mock.timers.tick(MINUTE);
+          await setImmediate();
+          assert.equal(data.get('occupancyState').occupancy.active, true);
+
+          peer = { ...peer, active: false, activeLastUpdated: new Date(finalInactiveAt).toISOString() };
+          now += MINUTE;
+          st.mock.timers.tick(MINUTE);
+          await setImmediate();
+          assert.equal(data.get('occupancyState').occupancy.active, false);
+          assert.equal(data.get('occupancyState').occupancy.inactiveSince, finalInactiveAt);
+          assert.equal(await getCard('mode_is').run({ mode: 'Home' }), true);
+
+          now = finalInactiveAt + 2 * MINUTE;
+          st.mock.timers.tick(MINUTE + 1000);
+          await setImmediate();
+          assert.equal(await getCard('mode_is').run({ mode: 'Away' }), true);
+          await app.onUninit();
+        }
+      } finally {
+        subscriptionUnavailable = false;
+        peer = undefined;
         await app.onUninit();
       }
     });

@@ -96,6 +96,13 @@ function onHomeyReady(Homey) {
         `Last zone refresh · ${formatTime(data.lastSync)}`,
       ];
       if (!data.ready) lines.push('Waiting for Homey zone data.');
+      else if (data.realtime === false) lines.push('Real-time updates unavailable. Checking zones once a minute.');
+      const selectedZoneIds = new Set(data.selectedZoneIds);
+      const monitored = data.zones.filter(zone => selectedZoneIds.has(zone.id));
+      for (const zone of monitored) {
+        const state = !data.ready || zone.active === null ? 'Unknown' : zone.active ? 'Active' : 'Inactive';
+        lines.push(`${zone.path} · ${state}`);
+      }
       if (data.missingZoneIds.length) lines.push('Some monitored zones are missing from Homey.');
       if (data.networkError) lines.push(data.networkError);
       if (data.settingsError) lines.push(data.settingsError);
