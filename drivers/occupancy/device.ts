@@ -9,7 +9,7 @@ class OccupancyDevice extends Homey.Device {
     for (const id of ['mode_control', 'button.resume_automatic']) {
       if (this.hasCapability(id)) await this.removeCapability(id);
     }
-    for (const id of ['last_mode_change', 'occupancy_history']) {
+    for (const id of ['last_mode_change', 'occupancy_history', 'current_house_mode']) {
       if (!this.hasCapability(id)) await this.addCapability(id);
     }
     this.registerCapabilityListener('house_mode', async value => {

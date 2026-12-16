@@ -429,13 +429,16 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       };
       const capabilities = new Set(['house_mode', 'occupancy_status', 'mode_control', 'button.resume_automatic']);
       let control = await createDevice(app, capabilities);
-      assert.deepEqual(control.added, ['last_mode_change', 'occupancy_history']);
+      assert.deepEqual(control.added, ['last_mode_change', 'occupancy_history', 'current_house_mode']);
       assert.deepEqual(control.removed, ['mode_control', 'button.resume_automatic']);
       assert.equal(control.values.get('occupancy_status'), 'occupied');
+      assert.equal(control.values.get('current_house_mode'), 'Hemma');
+      assert.equal(control.listeners.has('current_house_mode'), false);
       const setMode = control.listeners.get('house_mode');
       await assert.rejects(() => setMode('invalid'), /Invalid home mode/);
       await setMode('Away');
       assert.equal(control.values.get('house_mode'), 'Away');
+      assert.equal(control.values.get('current_house_mode'), 'Borta');
       assert.match(control.values.get('last_mode_change'), /^Hemma → Borta · .*07:00 · läge valt via enheten$/u);
       assert.equal(fired.filter(event => event.id === 'mode_changed').at(-1)?.tokens.mode, 'Away');
       assert.equal(timeline.at(-1), 'Husläget ändrades till **Away** (läge valt via enheten).');
@@ -447,6 +450,7 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       zoneUpdate(true);
       await setImmediate();
       assert.equal(control.values.get('house_mode'), 'Home');
+      assert.equal(control.values.get('current_house_mode'), 'Hemma');
       const latestChange = control.values.get('last_mode_change');
       assert.match(latestChange, /^Borta → Hemma · .*07:00 · zonaktivitet$/u);
       await control.listeners.get('house_mode')('Home');

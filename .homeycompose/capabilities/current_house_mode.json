@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Current home mode",
+    "sv": "Aktuellt husläge"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

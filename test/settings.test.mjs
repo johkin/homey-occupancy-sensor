@@ -12,7 +12,6 @@ function element(type, value) {
   return {
     type, value, textContent: '', attributes: {},
     get valueAsNumber() { return Number(this.value); },
-    get validity() { return { valid: /^\d+$/u.test(this.value) && this.valueAsNumber >= 1 && this.valueAsNumber <= 43200 }; },
     addEventListener(name, callback) { events.set(name, callback); },
     dispatch(name) { events.get(name)?.({ preventDefault() {} }); },
     setAttribute(name, content) { this.attributes[name] = content; },
@@ -22,9 +21,9 @@ function element(type, value) {
 function openSettings(config) {
   const elements = {
     config: element(), zones: element(), status: element(), save: element(),
-    awayMinutes: element('number', '120'), nightMinutes: element('number', '120'),
-    awayDelay: Object.assign(element('range', '120'), { max: '480' }),
-    nightDelay: Object.assign(element('range', '120'), { max: '480' }),
+    awayDelay: Object.assign(element('range', '120'), { min: '15', max: '240', step: '15' }),
+    nightDelay: Object.assign(element('range', '120'), { min: '15', max: '240', step: '15' }),
+    awayDuration: element(), nightDuration: element(),
     vacationHours: element('range', '24'), vacationDuration: element(),
     nightStart: element('time', '22:00'), nightEnd: element('time', '06:00'),
   };
@@ -67,9 +66,10 @@ test('saving other settings preserves exact older values, until the slider or a 
   for (const [minutes, label] of [[15, '15 min'], [1475, '24 h 35 min']]) {
     const { elements, preset, writes } = openSettings({ vacationMinutes: minutes });
     assert.equal(elements.vacationDuration.textContent, label);
-    elements.awayMinutes.value = '25';
+    elements.awayDelay.value = '30';
+    elements.awayDelay.dispatch('input');
     elements.config.dispatch('submit');
-    assert.equal(writes.at(-1).awayMinutes, 25);
+    assert.equal(writes.at(-1).awayMinutes, 30);
     assert.equal(writes.at(-1).vacationMinutes, minutes);
     preset.dispatch('click');
     assert.equal(elements.vacationDuration.textContent, '48 h');
@@ -78,29 +78,26 @@ test('saving other settings preserves exact older values, until the slider or a 
   }
 });
 
-test('day and night inactivity sliders show and save independent minute values', () => {
-  assert.match(settingsPage, /id="awayDelay" type="range"/u);
-  assert.match(settingsPage, /id="nightDelay" type="range"/u);
+test('day and night sliders select quarter-hour delays up to four hours and preserve old values until adjusted', () => {
+  for (const mode of ['away', 'night']) {
+    assert.match(settingsPage, new RegExp(`id="${mode}Delay" type="range" min="15" max="240" step="15"`, 'u'));
+  }
   const { elements, writes } = openSettings({ awayMinutes: 45, nightMinutes: 2570 });
   assert.equal(elements.awayDelay.value, '45');
-  assert.equal(elements.nightDelay.value, '2570');
-  assert.equal(elements.nightDelay.max, '2570');
-  assert.equal(elements.nightDelay.attributes['aria-valuetext'], '2570 min');
+  assert.equal(elements.nightDelay.value, '240');
+  assert.equal(elements.nightDuration.textContent, '2570 min (saved)');
 
   elements.awayDelay.value = '90';
   elements.awayDelay.dispatch('input');
-  assert.equal(elements.awayMinutes.value, '90');
+  assert.equal(elements.awayDuration.textContent, '90 min');
   assert.equal(elements.awayDelay.attributes['aria-valuetext'], '90 min');
   elements.config.dispatch('submit');
   assert.equal(writes.at(-1).awayMinutes, 90);
   assert.equal(writes.at(-1).nightMinutes, 2570);
 
-  elements.nightMinutes.value = '43200';
-  elements.nightMinutes.dispatch('input');
-  assert.equal(elements.nightDelay.value, '43200');
-  assert.equal(elements.nightDelay.max, '43200');
-  elements.nightDelay.value = '120';
+  elements.nightDelay.value = '135';
   elements.nightDelay.dispatch('input');
   elements.config.dispatch('submit');
-  assert.equal(writes.at(-1).nightMinutes, 120);
+  assert.equal(elements.nightDuration.textContent, '135 min');
+  assert.equal(writes.at(-1).nightMinutes, 135);
 });

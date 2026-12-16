@@ -322,6 +322,7 @@ class OccupancyApp extends Homey.App {
     const values = {
       occupancy_status: status,
       house_mode: this.state.house.mode,
+      current_house_mode: this.homey.__(`deviceHistory.modes.${this.state.house.mode}`),
       ...(active !== null && { occupancy_history: active }),
       last_mode_change: this.lastModeChange(),
     };

@@ -557,11 +557,16 @@
       "connectivity": [],
       "capabilities": [
         "occupancy_status",
+        "current_house_mode",
         "house_mode",
         "last_mode_change",
         "occupancy_history"
       ],
       "capabilitiesOptions": {
+        "current_house_mode": {
+          "preventInsights": true,
+          "preventTag": true
+        },
         "last_mode_change": {
           "preventInsights": true,
           "preventTag": true
@@ -592,11 +597,21 @@
     }
   ],
   "capabilities": {
+    "current_house_mode": {
+      "type": "string",
+      "title": {
+        "en": "Current home mode",
+        "sv": "Aktuellt husläge"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
     "house_mode": {
       "type": "enum",
       "title": {
-        "en": "Home mode",
-        "sv": "Husläge"
+        "en": "Set home mode",
+        "sv": "Välj husläge"
       },
       "values": [
         {

@@ -1,8 +1,8 @@
 {
   "type": "enum",
   "title": {
-    "en": "Home mode",
-    "sv": "Husläge"
+    "en": "Set home mode",
+    "sv": "Välj husläge"
   },
   "values": [
     {

@@ -1,6 +1,6 @@
 /* exported onHomeyReady */
 function onHomeyReady(Homey) {
-  const fields = ['awayMinutes', 'nightMinutes', 'nightStart', 'nightEnd'];
+  const timeFields = ['nightStart', 'nightEnd'];
   const form = document.getElementById('config');
   const zoneList = document.getElementById('zones');
   const status = document.getElementById('status');
@@ -13,24 +13,34 @@ function onHomeyReady(Homey) {
   let zonesSignature = '';
 
   const inactivitySliders = ['away', 'night'].map(mode => {
-    const input = document.getElementById(`${mode}Minutes`);
+    const key = `${mode}Minutes`;
     const slider = document.getElementById(`${mode}Delay`);
-    const defaultMax = Number(slider.max);
+    const output = document.getElementById(`${mode}Duration`);
+    let minutes = slider.valueAsNumber;
 
-    function syncSlider() {
-      const minutes = input.valueAsNumber;
-      if (!input.validity.valid) return;
-      slider.max = String(Math.max(defaultMax, minutes));
-      slider.value = String(minutes);
-      slider.setAttribute('aria-valuetext', `${minutes} min`);
+    function showDuration() {
+      const label = `${minutes} min`;
+      output.textContent = minutes === slider.valueAsNumber ? label : `${label} (saved)`;
+      slider.setAttribute('aria-valuetext', output.textContent);
     }
 
-    input.addEventListener('input', syncSlider);
     slider.addEventListener('input', () => {
-      input.value = slider.value;
-      slider.setAttribute('aria-valuetext', `${slider.value} min`);
+      minutes = slider.valueAsNumber;
+      showDuration();
     });
-    return syncSlider;
+    return {
+      key,
+      get minutes() { return minutes; },
+      load(savedMinutes) {
+        if (Number.isInteger(savedMinutes) && savedMinutes > 0) {
+          minutes = savedMinutes;
+          const step = Number(slider.step);
+          const nearest = Math.round(minutes / step) * step;
+          slider.value = String(Math.max(Number(slider.min), Math.min(Number(slider.max), nearest)));
+        }
+        showDuration();
+      },
+    };
   });
 
   function showVacationDuration() {
@@ -121,10 +131,8 @@ function onHomeyReady(Homey) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     const config = { zoneIds: [...selected], vacationMinutes };
-    for (const key of fields) {
-      const input = document.getElementById(key);
-      config[key] = input.type === 'number' ? input.valueAsNumber : input.value;
-    }
+    for (const { key, minutes } of inactivitySliders) config[key] = minutes;
+    for (const key of timeFields) config[key] = document.getElementById(key).value;
     if (config.nightStart === config.nightEnd) {
       status.textContent = 'Choose different start and end times for the night period.';
       return;
@@ -147,10 +155,10 @@ function onHomeyReady(Homey) {
         vacationHours.value = String(Math.max(1, Math.round(vacationMinutes / minutesPerHour)));
       }
       showVacationDuration();
-      for (const key of fields) {
+      for (const key of timeFields) {
         if (config?.[key] != null) document.getElementById(key).value = config[key];
       }
-      inactivitySliders.forEach(sync => sync());
+      for (const { key, load } of inactivitySliders) load(config?.[key]);
       save.disabled = false;
     }
     refreshDiagnostics();

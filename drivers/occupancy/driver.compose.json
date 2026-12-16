@@ -10,11 +10,13 @@
   "connectivity": [],
   "capabilities": [
     "occupancy_status",
+    "current_house_mode",
     "house_mode",
     "last_mode_change",
     "occupancy_history"
   ],
   "capabilitiesOptions": {
+    "current_house_mode": { "preventInsights": true, "preventTag": true },
     "last_mode_change": { "preventInsights": true, "preventTag": true },
     "occupancy_history": { "preventTag": true }
   },
