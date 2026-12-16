@@ -12,6 +12,7 @@ function element(type, value) {
   return {
     type, value, textContent: '', attributes: {},
     get valueAsNumber() { return Number(this.value); },
+    get validity() { return { valid: /^\d+$/u.test(this.value) && this.valueAsNumber >= 1 && this.valueAsNumber <= 43200 }; },
     addEventListener(name, callback) { events.set(name, callback); },
     dispatch(name) { events.get(name)?.({ preventDefault() {} }); },
     setAttribute(name, content) { this.attributes[name] = content; },
@@ -22,6 +23,8 @@ function openSettings(config) {
   const elements = {
     config: element(), zones: element(), status: element(), save: element(),
     awayMinutes: element('number', '120'), nightMinutes: element('number', '120'),
+    awayDelay: Object.assign(element('range', '120'), { max: '480' }),
+    nightDelay: Object.assign(element('range', '120'), { max: '480' }),
     vacationHours: element('range', '24'), vacationDuration: element(),
     nightStart: element('time', '22:00'), nightEnd: element('time', '06:00'),
   };
@@ -73,4 +76,31 @@ test('saving other settings preserves exact older values, until the slider or a 
     elements.config.dispatch('submit');
     assert.equal(writes.at(-1).vacationMinutes, 2880);
   }
+});
+
+test('day and night inactivity sliders show and save independent minute values', () => {
+  assert.match(settingsPage, /id="awayDelay" type="range"/u);
+  assert.match(settingsPage, /id="nightDelay" type="range"/u);
+  const { elements, writes } = openSettings({ awayMinutes: 45, nightMinutes: 2570 });
+  assert.equal(elements.awayDelay.value, '45');
+  assert.equal(elements.nightDelay.value, '2570');
+  assert.equal(elements.nightDelay.max, '2570');
+  assert.equal(elements.nightDelay.attributes['aria-valuetext'], '2570 min');
+
+  elements.awayDelay.value = '90';
+  elements.awayDelay.dispatch('input');
+  assert.equal(elements.awayMinutes.value, '90');
+  assert.equal(elements.awayDelay.attributes['aria-valuetext'], '90 min');
+  elements.config.dispatch('submit');
+  assert.equal(writes.at(-1).awayMinutes, 90);
+  assert.equal(writes.at(-1).nightMinutes, 2570);
+
+  elements.nightMinutes.value = '43200';
+  elements.nightMinutes.dispatch('input');
+  assert.equal(elements.nightDelay.value, '43200');
+  assert.equal(elements.nightDelay.max, '43200');
+  elements.nightDelay.value = '120';
+  elements.nightDelay.dispatch('input');
+  elements.config.dispatch('submit');
+  assert.equal(writes.at(-1).nightMinutes, 120);
 });

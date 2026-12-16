@@ -12,6 +12,27 @@ function onHomeyReady(Homey) {
   let selected = new Set();
   let zonesSignature = '';
 
+  const inactivitySliders = ['away', 'night'].map(mode => {
+    const input = document.getElementById(`${mode}Minutes`);
+    const slider = document.getElementById(`${mode}Delay`);
+    const defaultMax = Number(slider.max);
+
+    function syncSlider() {
+      const minutes = input.valueAsNumber;
+      if (!input.validity.valid) return;
+      slider.max = String(Math.max(defaultMax, minutes));
+      slider.value = String(minutes);
+      slider.setAttribute('aria-valuetext', `${minutes} min`);
+    }
+
+    input.addEventListener('input', syncSlider);
+    slider.addEventListener('input', () => {
+      input.value = slider.value;
+      slider.setAttribute('aria-valuetext', `${slider.value} min`);
+    });
+    return syncSlider;
+  });
+
   function showVacationDuration() {
     const hours = Math.floor(vacationMinutes / minutesPerHour);
     const minutes = vacationMinutes % minutesPerHour;
@@ -122,6 +143,7 @@ function onHomeyReady(Homey) {
       for (const key of fields) {
         if (config?.[key] != null) document.getElementById(key).value = config[key];
       }
+      inactivitySliders.forEach(sync => sync());
       save.disabled = false;
     }
     refreshDiagnostics();

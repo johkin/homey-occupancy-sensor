@@ -8,7 +8,9 @@
   <style>
     #zones label { display: block; padding-block: .4rem; }
     #zones input { margin-inline-end: .6rem; }
-    #vacationHours { width: 100%; }
+    #config input[type="range"] { width: 100%; }
+    .duration-value { display: flex; align-items: center; gap: .4rem; }
+    .duration-value input { width: 6rem; }
     .vacation-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
     #history { padding-inline-start: 1.25rem; }
     #history li { padding-block: .2rem; }
@@ -29,12 +31,22 @@
     <fieldset class="homey-form-fieldset">
       <legend class="homey-form-legend">Automatic home modes</legend>
       <div class="homey-form-group">
-        <label class="homey-form-label" for="awayMinutes">Day inactivity before Away (minutes)</label>
-        <input class="homey-form-input" id="awayMinutes" type="number" value="120" min="1" max="43200" required>
+        <label class="homey-form-label" for="awayDelay">Day inactivity before Away</label>
+        <input id="awayDelay" type="range" value="120" min="1" max="480" step="1" aria-valuetext="120 min">
+        <div class="duration-value">
+          <input class="homey-form-input" id="awayMinutes" type="number" value="120" min="1" max="43200" required
+            aria-label="Day inactivity before Away in minutes">
+          <span aria-hidden="true">min</span>
+        </div>
       </div>
       <div class="homey-form-group">
-        <label class="homey-form-label" for="nightMinutes">Night inactivity before Night (minutes)</label>
-        <input class="homey-form-input" id="nightMinutes" type="number" value="120" min="1" max="43200" required>
+        <label class="homey-form-label" for="nightDelay">Night inactivity before Night</label>
+        <input id="nightDelay" type="range" value="120" min="1" max="480" step="1" aria-valuetext="120 min">
+        <div class="duration-value">
+          <input class="homey-form-input" id="nightMinutes" type="number" value="120" min="1" max="43200" required
+            aria-label="Night inactivity before Night in minutes">
+          <span aria-hidden="true">min</span>
+        </div>
       </div>
       <div class="homey-form-group">
         <label class="homey-form-label" for="vacationHours">Time in Away before Vacation (hours)</label>
