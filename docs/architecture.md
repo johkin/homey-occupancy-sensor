@@ -31,6 +31,7 @@ flowchart LR
 - Appen använder SDK:ns `ManagerNotifications.createNotification` för att skriva lägesbyten till Homeys Timeline efter att tillståndet sparats. Källan kommer från lägesbytets historikpost. Vid ett leveransfel loggas felet, medan Flow-utlösare och enhetsuppdateringar fortsätter. [ManagerNotifications](https://apps-sdk-v3.developer.homey.app/ManagerNotifications.html#createNotification)
 
 - Skrivskyddade boolean-kapabiliteter loggar inträdet i respektive husläge i Homeys enhetshistorik. Båda värdena har samma titel för respektive läge, så ett lägesbyte skapar en post. Statusvyn visar aktuellt husläge och närvaro. [Kapabiliteter i Homey](https://apps.developer.homey.app/the-basics/devices/capabilities#boolean-capability-options)
+- Homey behöver kunna läsa sparade kapabiliteter redan när en befintlig enhet laddas. Appmanifestet behåller därför definitionerna för `occupancy_history`, `last_mode_change` och `mode_control`. De ingår inte i drivrutinens lista för nyparning. Enhetens `onInit` tar bort dem från tidigare parade enheter.
 
 ## Begränsningar och publicering
 

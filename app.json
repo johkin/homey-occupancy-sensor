@@ -655,6 +655,42 @@
       "setable": true,
       "uiComponent": "picker"
     },
+    "last_mode_change": {
+      "type": "string",
+      "title": {
+        "en": "Last mode change",
+        "sv": "Senaste lägesbyte"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null
+    },
+    "mode_control": {
+      "type": "enum",
+      "title": {
+        "en": "Mode control",
+        "sv": "Lägesstyrning"
+      },
+      "values": [
+        {
+          "id": "automatic",
+          "title": {
+            "en": "Automatic",
+            "sv": "Automatik"
+          }
+        },
+        {
+          "id": "manual",
+          "title": {
+            "en": "Manual",
+            "sv": "Manuellt"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": false,
+      "uiComponent": null
+    },
     "mode_history_away": {
       "type": "boolean",
       "title": {
@@ -730,6 +766,17 @@
         "en": "Home mode changed to Vacation",
         "sv": "Husläget ändrades till Semester"
       }
+    },
+    "occupancy_history": {
+      "type": "boolean",
+      "title": {
+        "en": "Occupancy history",
+        "sv": "Närvarohistorik"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false
     },
     "occupancy_status": {
       "type": "enum",

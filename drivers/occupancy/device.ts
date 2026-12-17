@@ -6,7 +6,7 @@ import { modeHistoryCapability } from '../../src/device-capabilities';
 class OccupancyDevice extends Homey.Device {
   async onInit(): Promise<void> {
     const app = this.homey.app as OccupancyApp;
-    // Devices paired on older versions retain their existing capability list.
+    // Keep retired custom capability schemas in Homey Compose so saved devices can reach onInit.
     for (const id of ['mode_control', 'button.resume_automatic', 'last_mode_change', 'occupancy_history']) {
       if (this.hasCapability(id)) await this.removeCapability(id);
     }

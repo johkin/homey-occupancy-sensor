@@ -407,7 +407,14 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
       data.delete('occupancyState');
       zone = { ...zone, active: true, activeLastUpdated: new Date(now - MINUTE).toISOString() };
       app = await start();
+      const manifest = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8'));
+      const driver = manifest.drivers.find(({ id }) => id === 'occupancy');
+      const legacyCapabilities = ['mode_control', 'button.resume_automatic', 'last_mode_change', 'occupancy_history'];
       const createDevice = async (target, capabilities) => {
+        // Homey resolves saved capabilities against the installed manifest before device initialization.
+        for (const id of capabilities) {
+          assert.ok(id === 'button.resume_automatic' || manifest.capabilities[id], `Invalid Capability: ${id}`);
+        }
         const device = new Device();
         const values = new Map();
         const listeners = new Map();
@@ -427,10 +434,11 @@ test('Homey wiring handles zone events, Flow arguments, virtual status, early Ni
         await setImmediate();
         return { device, values, listeners, added, removed };
       };
-      const capabilities = new Set(['house_mode', 'occupancy_status', 'mode_control', 'button.resume_automatic', 'last_mode_change', 'occupancy_history']);
+      for (const id of legacyCapabilities) assert.equal(driver.capabilities.includes(id), false);
+      const capabilities = new Set(['house_mode', 'occupancy_status', ...legacyCapabilities]);
       let control = await createDevice(app, capabilities);
       assert.deepEqual(control.added, ['current_house_mode', ...modes.map(mode => `mode_history_${mode.toLowerCase()}`)]);
-      assert.deepEqual(control.removed, ['mode_control', 'button.resume_automatic', 'last_mode_change', 'occupancy_history']);
+      assert.deepEqual(control.removed, legacyCapabilities);
       assert.equal(control.values.get('occupancy_status'), 'occupied');
       assert.equal(control.values.get('current_house_mode'), 'Hemma');
       assert.equal(control.listeners.has('current_house_mode'), false);
