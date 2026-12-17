@@ -10,7 +10,9 @@ function onHomeyReady(Homey) {
   const minutesPerHour = 60;
   let vacationMinutes = vacationHours.valueAsNumber * minutesPerHour;
   let selected = new Set();
+  let configLoaded = false;
   let zonesSignature = '';
+  const zoneBranches = new Map();
 
   const inactivitySliders = ['away', 'night'].map(mode => {
     const key = `${mode}Minutes`;
@@ -69,27 +71,82 @@ function onHomeyReady(Homey) {
   }
 
   function renderZones(zones) {
-    const signature = JSON.stringify(zones.map(({ id, path }) => [id, path]));
+    const signature = JSON.stringify(zones.map(({ id, name, parent, path }) => [id, name, parent, path]));
     if (signature === zonesSignature) return;
     zonesSignature = signature;
-    const available = new Set(zones.map(zone => zone.id));
-    const missing = [...selected].filter(id => !available.has(id))
-      .map(id => ({ id, path: `Missing zone (${id})` }));
-    const rows = [...zones, ...missing];
-    zoneList.replaceChildren();
-    if (!rows.length) zoneList.textContent = 'No zones available yet.';
-    for (const zone of rows) {
-      const row = document.createElement('label');
+    const wasOpen = new Map([...zoneBranches].map(([id, branch]) => [id, branch.open]));
+    zoneBranches.clear();
+    const byId = new Map(zones.map(zone => [zone.id, zone]));
+    const children = new Map([[null, []]]);
+    for (const zone of zones) {
+      const parent = byId.has(zone.parent) ? zone.parent : null;
+      if (!children.has(parent)) children.set(parent, []);
+      children.get(parent).push(zone);
+    }
+    const expand = new Set();
+    const roots = children.get(null);
+    if (roots.length === 1) expand.add(roots[0].id);
+    for (const id of selected) {
+      const seen = new Set([id]);
+      let parent = byId.get(byId.get(id)?.parent);
+      while (parent && !seen.has(parent.id)) {
+        expand.add(parent.id);
+        seen.add(parent.id);
+        parent = byId.get(parent.parent);
+      }
+    }
+
+    const rendered = new Set();
+    const tree = document.createElement('ul');
+    tree.className = 'zone-tree';
+    function renderNode(zone, list) {
+      if (rendered.has(zone.id)) return;
+      rendered.add(zone.id);
+      const row = document.createElement('li');
+      row.className = 'zone-row';
       const box = document.createElement('input');
       box.type = 'checkbox';
+      box.id = `zone-${rendered.size}`;
       box.checked = selected.has(zone.id);
+      box.setAttribute('aria-label', zone.path);
       box.addEventListener('change', () => {
         if (box.checked) selected.add(zone.id);
         else selected.delete(zone.id);
       });
-      row.append(box, zone.path);
-      zoneList.append(row);
+      row.append(box);
+      const nested = (children.get(zone.id) ?? []).filter(child => !rendered.has(child.id));
+      if (nested.length > 0) {
+        const branch = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = zone.name;
+        const subtree = document.createElement('ul');
+        subtree.className = 'zone-tree';
+        for (const child of nested) renderNode(child, subtree);
+        branch.append(summary, subtree);
+        branch.open = wasOpen.get(zone.id) ?? expand.has(zone.id);
+        zoneBranches.set(zone.id, branch);
+        row.append(branch);
+      } else {
+        const label = document.createElement('label');
+        label.htmlFor = box.id;
+        label.textContent = zone.name;
+        row.append(label);
+      }
+      list.append(row);
     }
+
+    for (const zone of roots) renderNode(zone, tree);
+    // Keep malformed or disconnected hierarchies selectable.
+    for (const zone of zones) renderNode(zone, tree);
+    for (const id of selected) {
+      if (!byId.has(id)) {
+        const name = `Missing zone (${id})`;
+        renderNode({ id, name, path: name }, tree);
+      }
+    }
+    zoneList.replaceChildren();
+    if (rendered.size > 0) zoneList.append(tree);
+    else zoneList.textContent = 'No zones available yet.';
   }
 
   function refreshDiagnostics() {
@@ -161,10 +218,11 @@ function onHomeyReady(Homey) {
       for (const { key, load } of inactivitySliders) load(config?.[key]);
       save.disabled = false;
     }
+    configLoaded = true;
     refreshDiagnostics();
     Homey.ready();
   });
   Homey.on('settings.set', key => {
-    if (key === 'occupancyDiagnostics') refreshDiagnostics();
+    if (configLoaded && key === 'occupancyDiagnostics') refreshDiagnostics();
   });
 }

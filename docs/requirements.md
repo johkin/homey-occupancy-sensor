@@ -31,6 +31,6 @@ När huset ligger i Away kräver en aktivitetsstyrd övergång en ny zonaktiveri
 - Tillhandahåll alla åtta kort i README, både för lägen och närvaro. En inaktivitetsgräns körs en gång per sammanhängande period och argumentvärde. Flow-kort med samma gräns matchas vid samma händelse. Om en ny gräns läggs till när den redan har passerats, utlöses den vid nästa utvärdering.
 - **Occupancy changed** körs när appen observerar en ny känd närvarostatus. Okänd status exponeras i den virtuella enheten och taggarna. **Occupancy detected** körs vid övergång till aktiv närvaro och för **Register activity**. Vid en manuell puls representerar närvarotaggarna fortfarande zonernas status.
 - Spara husläge, tid för ett explicit valt Home eller Night, kända närvarotider och nådda inaktivitetsgränser över omstarter.
-- Visa senaste faktiska huslägesbytet på den virtuella enheten med Homeys lokala tid, översatta lägen och orsak. Val av samma läge skapar ingen ny historikpost.
+- Visa aktuellt husläge och närvaro i den virtuella enhetens statusvy. Enhetens historik visar faktiska huslägesbyten.
 - Visa de 100 senaste faktiska lägesbytena med tid, föregående och nytt läge samt orsak. Visa även tillgängliga och saknade zoner, senaste lyckade avläsning, fel och aktuell närvarostatus.
 - Skriv en post i Homeys Timeline vid varje faktiskt huslägesbyte med det nya läget och den utlösande källan. Skilj på zonaktivitet, inaktivitetsregler, läge valt på enheten eller via Flow och aktivitet registrerad via Flow.

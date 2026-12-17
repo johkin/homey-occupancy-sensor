@@ -9,16 +9,20 @@
   ],
   "connectivity": [],
   "capabilities": [
-    "occupancy_status",
     "current_house_mode",
+    "occupancy_status",
     "house_mode",
-    "last_mode_change",
-    "occupancy_history"
+    "mode_history_home",
+    "mode_history_away",
+    "mode_history_night",
+    "mode_history_vacation"
   ],
   "capabilitiesOptions": {
     "current_house_mode": { "preventInsights": true, "preventTag": true },
-    "last_mode_change": { "preventInsights": true, "preventTag": true },
-    "occupancy_history": { "preventTag": true }
+    "mode_history_home": { "preventTag": true },
+    "mode_history_away": { "preventTag": true },
+    "mode_history_night": { "preventTag": true },
+    "mode_history_vacation": { "preventTag": true }
   },
   "images": {
     "small": "/drivers/occupancy/assets/images/small.png",

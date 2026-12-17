@@ -10,17 +10,20 @@ const settingsPage = readFileSync(new URL('../settings/index.html', import.meta.
 function element(type, value) {
   const events = new Map();
   return {
-    type, value, textContent: '', attributes: {},
+    type, value, textContent: '', attributes: {}, children: [],
     get valueAsNumber() { return Number(this.value); },
     addEventListener(name, callback) { events.set(name, callback); },
     dispatch(name) { events.get(name)?.({ preventDefault() {} }); },
     setAttribute(name, content) { this.attributes[name] = content; },
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
   };
 }
 
-function openSettings(config) {
+function openSettings(config, zones) {
   const elements = {
     config: element(), zones: element(), status: element(), save: element(),
+    diagnostics: element(), history: element(), 'empty-history': element(),
     awayDelay: Object.assign(element('range', '120'), { min: '15', max: '240', step: '15' }),
     nightDelay: Object.assign(element('range', '120'), { min: '15', max: '240', step: '15' }),
     awayDuration: element(), nightDuration: element(),
@@ -29,25 +32,69 @@ function openSettings(config) {
   };
   const preset = { ...element('button'), dataset: { vacationHours: '48' } };
   const writes = [];
+  const diagnostics = zones && {
+    zones,
+    occupancy: {},
+    house: { history: [] },
+    selectedZoneIds: config.zoneIds,
+    missingZoneIds: [],
+  };
+  let settingsChanged;
   const homey = {
-    get(key, callback) { callback(null, key === 'occupancyConfig' ? config : null); },
+    get(key, callback) { callback(null, key === 'occupancyConfig' ? config : diagnostics); },
     set(key, value, callback) {
       assert.equal(key, 'occupancyConfig');
       writes.push(value);
       callback(null);
     },
-    ready() {}, on() {},
+    ready() {},
+    on(name, callback) { settingsChanged = callback; },
   };
   const document = {
     getElementById: id => elements[id],
+    createElement: element,
     querySelectorAll: selector => {
       assert.equal(selector, '[data-vacation-hours]');
       return [preset];
     },
   };
   runInNewContext(`${settingsScript}\nonHomeyReady(homey);`, { document, homey });
-  return { elements, preset, writes };
+  return { elements, preset, writes, refresh: () => settingsChanged('occupancyDiagnostics') };
 }
+
+test('zone picker expands selected paths, preserves collapsed branches and saves individual zones', () => {
+  const zones = [
+    { id: 'house', name: 'House', parent: null, path: 'House' },
+    { id: 'floor', name: 'Ground floor', parent: 'house', path: 'House / Ground floor' },
+    { id: 'hall', name: 'Hall', parent: 'floor', path: 'House / Ground floor / Hall' },
+    { id: 'upper', name: 'Upstairs', parent: 'house', path: 'House / Upstairs' },
+    { id: 'bed', name: 'Bedroom', parent: 'upper', path: 'House / Upstairs / Bedroom' },
+  ];
+  const { elements, writes, refresh } = openSettings({ zoneIds: ['hall'] }, zones);
+  const houseRow = () => elements.zones.children[0].children[0];
+  const [houseBox, house] = houseRow().children;
+  const [[floorBox, floor], [, upper]] = house.children[1].children.map(row => row.children);
+  assert.equal(houseBox.checked, false);
+  assert.equal(house.open, true);
+  assert.equal(floor.open, true);
+  assert.equal(upper.open, false);
+  assert.equal(floor.children[0].textContent, 'Ground floor');
+  assert.equal(floor.children[1].children[0].children[0].checked, true);
+  floorBox.checked = true;
+  floorBox.dispatch('change');
+  floor.open = false;
+  zones[0].active = true;
+  refresh();
+  assert.equal(houseRow().children[1], house);
+  zones[2].name = 'Entry';
+  zones[2].path = 'House / Ground floor / Entry';
+  refresh();
+  const [newFloorBox, newFloor] = houseRow().children[1].children[1].children[0].children;
+  assert.equal(newFloor.open, false);
+  assert.equal(newFloorBox.checked, true);
+  elements.config.dispatch('submit');
+  assert.deepEqual(Array.from(writes.at(-1).zoneIds), ['hall', 'floor']);
+});
 
 test('settings use an hour slider with a 24-hour default and store whole minutes', () => {
   assert.match(settingsPage, /id="vacationHours" type="range"[^>]*step="1"[^>]*value="24"/u);

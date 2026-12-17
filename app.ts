@@ -1,6 +1,7 @@
 import Homey from 'homey';
 import { HomeyAPI } from 'homey-api';
 import { Config, defaults, isNight, MINUTE, Mode, nextBoundary } from './src/config';
+import { modeHistoryCapability } from './src/device-capabilities';
 import { FlowManager } from './src/flow-manager';
 import { awayStartedAt, change, evaluate, type ModeChange, vacationDeadline } from './src/mode';
 import { idleMinutes, initialOccupancy, observe } from './src/occupancy';
@@ -282,11 +283,12 @@ class OccupancyApp extends Homey.App {
       house,
     });
     this.flows.publish(previous, state, now, sourcesKnown, command.pulse === true, reached);
-    if (house.mode !== previous.house.mode) {
+    const modeChanged = house.mode !== previous.house.mode;
+    if (modeChanged) {
       const transition = house.history.at(-1);
       if (transition) void this.notifyModeChange(transition);
     }
-    await Promise.all([...this.devices].map(device => this.updateDevice(device)));
+    await Promise.all([...this.devices].map(device => this.updateDevice(device, modeChanged ? house.mode : undefined)));
   }
 
   private async notifyModeChange(transition: ModeChange): Promise<void> {
@@ -299,33 +301,19 @@ class OccupancyApp extends Homey.App {
     }
   }
 
-  private lastModeChange(): string {
-    const latest = this.state.house.history.at(-1);
-    if (!latest || !Number.isFinite(latest.at)) return this.homey.__('deviceHistory.empty');
-    const when = new Intl.DateTimeFormat(this.homey.i18n.getLanguage(), {
-      timeZone: this.homey.clock.getTimezone(),
-      dateStyle: 'short',
-      timeStyle: 'short',
-      hourCycle: 'h23',
-    }).format(latest.at);
-    return this.homey.__('deviceHistory.entry', {
-      previous: this.homey.__(`deviceHistory.modes.${latest.previous}`),
-      mode: this.homey.__(`deviceHistory.modes.${latest.mode}`),
-      when,
-      source: this.homey.__(`timeline.sources.${latest.reason}`),
-    });
-  }
-
-  private async updateDevice(device: Homey.Device): Promise<void> {
+  private async updateDevice(device: Homey.Device, changedMode?: Mode): Promise<void> {
     const active = this.ready ? this.state.occupancy.active : null;
     const status = active === null ? 'unknown' : active ? 'occupied' : 'unoccupied';
-    const values = {
+    const values: Record<string, string | boolean> = {
       occupancy_status: status,
       house_mode: this.state.house.mode,
-      current_house_mode: this.homey.__(`deviceHistory.modes.${this.state.house.mode}`),
-      ...(active !== null && { occupancy_history: active }),
-      last_mode_change: this.lastModeChange(),
+      current_house_mode: this.homey.__(`modes.${this.state.house.mode}`),
     };
+    if (changedMode) {
+      // Both boolean values have the same title, so each entry into this mode logs one event.
+      const id = modeHistoryCapability(changedMode);
+      values[id] = !device.getCapabilityValue(id);
+    }
     for (const [capability, value] of Object.entries(values)) {
       if (device.getCapabilityValue(capability) !== value) {
         await device.setCapabilityValue(capability, value).catch(error => this.error(error));

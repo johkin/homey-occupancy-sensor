@@ -556,22 +556,29 @@
       ],
       "connectivity": [],
       "capabilities": [
-        "occupancy_status",
         "current_house_mode",
+        "occupancy_status",
         "house_mode",
-        "last_mode_change",
-        "occupancy_history"
+        "mode_history_home",
+        "mode_history_away",
+        "mode_history_night",
+        "mode_history_vacation"
       ],
       "capabilitiesOptions": {
         "current_house_mode": {
           "preventInsights": true,
           "preventTag": true
         },
-        "last_mode_change": {
-          "preventInsights": true,
+        "mode_history_home": {
           "preventTag": true
         },
-        "occupancy_history": {
+        "mode_history_away": {
+          "preventTag": true
+        },
+        "mode_history_night": {
+          "preventTag": true
+        },
+        "mode_history_vacation": {
           "preventTag": true
         }
       },
@@ -605,7 +612,8 @@
       },
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg"
     },
     "house_mode": {
       "type": "enum",
@@ -647,33 +655,80 @@
       "setable": true,
       "uiComponent": "picker"
     },
-    "last_mode_change": {
-      "type": "string",
-      "title": {
-        "en": "Last mode change",
-        "sv": "Senaste lägesbyte"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
-    "occupancy_history": {
+    "mode_history_away": {
       "type": "boolean",
       "title": {
-        "en": "Occupancy history",
-        "sv": "Närvarohistorik"
+        "en": "Away mode history",
+        "sv": "Lägeshistorik för Borta"
       },
       "getable": true,
       "setable": false,
       "uiComponent": null,
       "insights": true,
       "insightsTitleTrue": {
-        "en": "Occupancy detected",
-        "sv": "Närvaro upptäckt"
+        "en": "Home mode changed to Away",
+        "sv": "Husläget ändrades till Borta"
       },
       "insightsTitleFalse": {
-        "en": "All monitored zones became inactive",
-        "sv": "Alla valda zoner blev inaktiva"
+        "en": "Home mode changed to Away",
+        "sv": "Husläget ändrades till Borta"
+      }
+    },
+    "mode_history_home": {
+      "type": "boolean",
+      "title": {
+        "en": "Home mode history",
+        "sv": "Lägeshistorik för Hemma"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Home mode changed to Home",
+        "sv": "Husläget ändrades till Hemma"
+      },
+      "insightsTitleFalse": {
+        "en": "Home mode changed to Home",
+        "sv": "Husläget ändrades till Hemma"
+      }
+    },
+    "mode_history_night": {
+      "type": "boolean",
+      "title": {
+        "en": "Night mode history",
+        "sv": "Lägeshistorik för Natt"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Home mode changed to Night",
+        "sv": "Husläget ändrades till Natt"
+      },
+      "insightsTitleFalse": {
+        "en": "Home mode changed to Night",
+        "sv": "Husläget ändrades till Natt"
+      }
+    },
+    "mode_history_vacation": {
+      "type": "boolean",
+      "title": {
+        "en": "Vacation mode history",
+        "sv": "Lägeshistorik för Semester"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Home mode changed to Vacation",
+        "sv": "Husläget ändrades till Semester"
+      },
+      "insightsTitleFalse": {
+        "en": "Home mode changed to Vacation",
+        "sv": "Husläget ändrades till Semester"
       }
     },
     "occupancy_status": {
@@ -707,7 +762,8 @@
       ],
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/occupancy.svg"
     }
   }
 }

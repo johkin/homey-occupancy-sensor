@@ -5,7 +5,7 @@ Occupancy Sensor använder Homeys inbyggda zonaktivitet för att följa närvaro
 ## Kom igång
 
 1. Installera appen på en Homey Pro med firmware 12.9.0 eller senare.
-2. Öppna appens inställningar, välj zoner och spara. Zonlistan visar hela sökvägen, så att rum med samma namn går att skilja åt.
+2. Öppna appens inställningar, fäll ut zonträdet, kryssa i de zoner du vill bevaka och spara. Varje kryssruta gäller den zonen. Använd pilen vid zonnamnet för att visa underzonerna.
 3. Lägg till den virtuella enheten **Occupancy Sensor** under Enheter för att se **Aktuellt husläge** och närvarostatus (Occupied, Unoccupied eller Unknown). Använd **Välj husläge** för ett direkt lägesbyte. Flow-korten fungerar även utan den virtuella enheten.
 4. Använd **Home mode changed to a specific mode** i ett Flow för att reagera på exempelvis Away.
 
@@ -15,7 +15,7 @@ På enheten och med **Set home mode** i ett Flow kan du byta direkt mellan alla 
 
 Från **Away** ger ny aktivitet **Home** dagtid eller **Night** under nattperioden. Efter 24 timmar i **Away** går huset över till **Vacation**. Tiden räknas från lägesbytet till **Away** och går att ändra i appinställningarna, med snabbval för 24, 48 och 72 timmar. Äldre minutvärden bevaras tills reglaget eller ett snabbval ändras.
 
-Den virtuella enhetens historik registrerar närvaro och när alla valda zoner blir inaktiva. **Senaste lägesbyte** visar det senaste bytet med lokal tid och orsak. Hela listan med upp till 100 byten finns kvar i appinställningarna. Vid varje huslägesbyte visar Homeys Timeline det nya läget och källan. Källan kan vara zonaktivitet, inaktivitet dagtid eller nattetid, tid i Away, ett läge valt på enheten eller via Flow eller aktivitet registrerad via Flow.
+Den virtuella enhetens historik visar huslägesbyten. Appinställningarna visar de 100 senaste huslägesbytena med tid och orsak. Vid varje huslägesbyte visar Homeys Timeline det nya läget och källan. Källan kan vara zonaktivitet, inaktivitet dagtid eller nattetid, tid i Away, ett läge valt på enheten eller via Flow eller aktivitet registrerad via Flow.
 
 ## Flow-kort
 

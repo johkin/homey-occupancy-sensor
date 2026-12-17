@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Away mode history",
+    "sv": "Lägeshistorik för Borta"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Home mode changed to Away",
+    "sv": "Husläget ändrades till Borta"
+  },
+  "insightsTitleFalse": {
+    "en": "Home mode changed to Away",
+    "sv": "Husläget ändrades till Borta"
+  }
+}

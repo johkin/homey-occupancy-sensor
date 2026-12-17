@@ -12,14 +12,10 @@
       "away-duration": "tid i Borta"
     }
   },
-  "deviceHistory": {
-    "empty": "Inga lägesbyten ännu",
-    "entry": "__previous__ → __mode__ · __when__ · __source__",
-    "modes": {
-      "Home": "Hemma",
-      "Away": "Borta",
-      "Night": "Natt",
-      "Vacation": "Semester"
-    }
+  "modes": {
+    "Home": "Hemma",
+    "Away": "Borta",
+    "Night": "Natt",
+    "Vacation": "Semester"
   }
 }
