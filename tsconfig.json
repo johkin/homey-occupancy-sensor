@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "rootDir": ".",
+    "outDir": ".homeybuild",
+    "types": ["node"]
+  },
+  "include": ["app.ts", "src/**/*.ts", "drivers/**/*.ts"]
+}

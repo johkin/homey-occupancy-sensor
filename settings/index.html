@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Occupancy Sensor</title>
+  <script src="/homey.js" data-origin="settings"></script>
+  <script src="./settings.js" defer></script>
+  <style>
+    .zone-tree { list-style: none; margin: 0; padding: 0; }
+    .zone-tree .zone-tree {
+      border-inline-start: 1px solid currentColor;
+      border-inline-start-color: color-mix(in srgb, currentColor 20%, transparent);
+      margin-inline-start: .5rem;
+      padding-inline-start: .65rem;
+    }
+    .zone-row {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .zone-row input { justify-self: center; margin: .65rem 0 0; }
+    .zone-row label, .zone-row summary {
+      padding-block: .45rem;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    #config input[type="range"] { width: 100%; }
+    .vacation-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #history { padding-inline-start: 1.25rem; }
+    #history li { padding-block: .2rem; }
+    #diagnostics { white-space: pre-line; overflow-wrap: anywhere; }
+    section { margin-block: 1.5rem; }
+  </style>
+</head>
+<body>
+  <form id="config">
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend">Monitored zones</legend>
+      <p>Expand zones to see their rooms. Tick the zones you want to monitor.</p>
+      <div id="zones"></div>
+    </fieldset>
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend">Automatic home modes</legend>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="awayDelay">Day inactivity before Away</label>
+        <input id="awayDelay" type="range" min="15" max="240" step="15" value="120" aria-valuetext="120 min">
+        <output id="awayDuration" for="awayDelay">120 min</output>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="nightDelay">Night inactivity before Night</label>
+        <input id="nightDelay" type="range" min="15" max="240" step="15" value="120" aria-valuetext="120 min">
+        <output id="nightDuration" for="nightDelay">120 min</output>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="vacationHours">Time in Away before Vacation (hours)</label>
+        <input id="vacationHours" type="range" min="1" max="720" step="1" value="24" aria-valuetext="24 h">
+        <output id="vacationDuration" for="vacationHours">24 h</output>
+        <div class="vacation-presets" role="group" aria-label="Vacation shortcuts">
+          <button type="button" class="homey-button-secondary" data-vacation-hours="24">24 h</button>
+          <button type="button" class="homey-button-secondary" data-vacation-hours="48">48 h</button>
+          <button type="button" class="homey-button-secondary" data-vacation-hours="72">72 h</button>
+        </div>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="nightStart">Night starts (Homey local time)</label>
+        <input class="homey-form-input" id="nightStart" type="time" value="22:00" required>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="nightEnd">Morning time (Homey local time)</label>
+        <input class="homey-form-input" id="nightEnd" type="time" value="06:00" required>
+      </div>
+    </fieldset>
+    <button class="homey-button-primary-full" type="submit" id="save" disabled>Save settings</button>
+    <p id="status" role="status"></p>
+  </form>
+  <section aria-labelledby="diagnostics-title">
+    <h2 id="diagnostics-title">Diagnostics</h2>
+    <p id="diagnostics">Waiting for Homey zone data…</p>
+  </section>
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Home mode history</h2>
+    <p id="empty-history">No changes recorded.</p>
+    <ol id="history"></ol>
+  </section>
+</body>
+</html>

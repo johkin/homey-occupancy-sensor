@@ -1,0 +1,8 @@
+.github/
+docs/
+test/
+AGENTS.md
+eslint.config.mjs
+src/
+*.ts
+drivers/**/*.ts

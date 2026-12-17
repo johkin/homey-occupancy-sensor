@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Home mode history",
+    "sv": "Lägeshistorik för Hemma"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Home mode changed to Home",
+    "sv": "Husläget ändrades till Hemma"
+  },
+  "insightsTitleFalse": {
+    "en": "Home mode changed to Home",
+    "sv": "Husläget ändrades till Hemma"
+  }
+}

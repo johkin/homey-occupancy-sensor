@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Vacation mode history",
+    "sv": "Lägeshistorik för Semester"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Home mode changed to Vacation",
+    "sv": "Husläget ändrades till Semester"
+  },
+  "insightsTitleFalse": {
+    "en": "Home mode changed to Vacation",
+    "sv": "Husläget ändrades till Semester"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "timeline": {
+    "modeChanged": "Husläget ändrades till **__mode__** (__source__).",
+    "sources": {
+      "manual": "läge valt via Flow",
+      "manual-device": "läge valt via enheten",
+      "activity": "zonaktivitet",
+      "registered-activity": "aktivitet registrerad via Flow",
+      "day-inactivity": "inaktivitet dagtid",
+      "night-inactivity": "inaktivitet under nattperioden",
+      "extended-inactivity": "långvarig inaktivitet",
+      "away-duration": "tid i Borta"
+    }
+  },
+  "modes": {
+    "Home": "Hemma",
+    "Away": "Borta",
+    "Night": "Natt",
+    "Vacation": "Semester"
+  }
+}

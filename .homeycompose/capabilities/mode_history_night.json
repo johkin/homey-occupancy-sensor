@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Night mode history",
+    "sv": "Lägeshistorik för Natt"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": null,
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Home mode changed to Night",
+    "sv": "Husläget ändrades till Natt"
+  },
+  "insightsTitleFalse": {
+    "en": "Home mode changed to Night",
+    "sv": "Husläget ändrades till Natt"
+  }
+}
