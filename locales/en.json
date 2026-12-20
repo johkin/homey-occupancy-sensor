@@ -1,0 +1,21 @@
+{
+  "timeline": {
+    "modeChanged": "Home mode changed to **__mode__** (__source__).",
+    "sources": {
+      "manual": "mode selected via Flow",
+      "manual-device": "mode selected via device",
+      "activity": "zone activity",
+      "registered-activity": "activity registered via Flow",
+      "day-inactivity": "daytime inactivity",
+      "night-inactivity": "nighttime inactivity",
+      "extended-inactivity": "extended inactivity",
+      "away-duration": "time in Away mode"
+    }
+  },
+  "modes": {
+    "Home": "Home",
+    "Away": "Away",
+    "Night": "Night",
+    "Vacation": "Vacation"
+  }
+}

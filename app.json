@@ -1,0 +1,816 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "com.bitflipping.occupancy",
+  "version": "0.1.0",
+  "compatibility": ">=12.9.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Occupancy Sensor",
+    "sv": "Occupancy Sensor"
+  },
+  "description": {
+    "en": "Manage home modes using activity in selected zones.",
+    "sv": "Styr huslägen med aktivitet i valda zoner."
+  },
+  "category": [
+    "tools"
+  ],
+  "brandColor": "#155E75",
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Johan Kindgren"
+  },
+  "source": "https://github.com/johkin/homey-occupancy-sensor",
+  "support": "https://github.com/johkin/homey-occupancy-sensor/issues",
+  "bugs": {
+    "url": "https://github.com/johkin/homey-occupancy-sensor/issues"
+  },
+  "tags": {
+    "en": [
+      "occupancy",
+      "zone activity",
+      "home mode"
+    ],
+    "sv": [
+      "närvaro",
+      "zonaktivitet",
+      "husläge"
+    ]
+  },
+  "flow": {
+    "triggers": [
+      {
+        "title": {
+          "en": "Home mode changed",
+          "sv": "Husläget ändrades"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Home mode",
+              "sv": "Husläge"
+            },
+            "example": "Home"
+          },
+          {
+            "name": "previous_mode",
+            "type": "string",
+            "title": {
+              "en": "Previous home mode",
+              "sv": "Föregående husläge"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "last_activity",
+            "type": "string",
+            "title": {
+              "en": "Last activity (ISO 8601)",
+              "sv": "Senaste aktivitet (ISO 8601)"
+            },
+            "example": "2026-01-01T10:00:00Z"
+          },
+          {
+            "name": "inactivity_minutes",
+            "type": "number",
+            "title": {
+              "en": "Inactivity in minutes",
+              "sv": "Inaktivitet i minuter"
+            },
+            "example": 120
+          },
+          {
+            "name": "occupied",
+            "type": "boolean",
+            "title": {
+              "en": "Occupied",
+              "sv": "Närvaro"
+            },
+            "example": false
+          },
+          {
+            "name": "occupancy_known",
+            "type": "boolean",
+            "title": {
+              "en": "Occupancy known",
+              "sv": "Närvarostatus känd"
+            },
+            "example": true
+          }
+        ],
+        "id": "mode_changed"
+      },
+      {
+        "title": {
+          "en": "Home mode changed to a specific mode",
+          "sv": "Husläget ändrades till ett valt läge"
+        },
+        "titleFormatted": {
+          "en": "Home mode changed to [[mode]]",
+          "sv": "Husläget ändrades till [[mode]]"
+        },
+        "args": [
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Mode",
+              "sv": "Husläge"
+            },
+            "values": [
+              {
+                "id": "Home",
+                "label": {
+                  "en": "Home",
+                  "sv": "Hemma"
+                }
+              },
+              {
+                "id": "Away",
+                "label": {
+                  "en": "Away",
+                  "sv": "Borta"
+                }
+              },
+              {
+                "id": "Night",
+                "label": {
+                  "en": "Night",
+                  "sv": "Natt"
+                }
+              },
+              {
+                "id": "Vacation",
+                "label": {
+                  "en": "Vacation",
+                  "sv": "Semester"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Home mode",
+              "sv": "Husläge"
+            },
+            "example": "Home"
+          },
+          {
+            "name": "previous_mode",
+            "type": "string",
+            "title": {
+              "en": "Previous home mode",
+              "sv": "Föregående husläge"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "last_activity",
+            "type": "string",
+            "title": {
+              "en": "Last activity (ISO 8601)",
+              "sv": "Senaste aktivitet (ISO 8601)"
+            },
+            "example": "2026-01-01T10:00:00Z"
+          },
+          {
+            "name": "inactivity_minutes",
+            "type": "number",
+            "title": {
+              "en": "Inactivity in minutes",
+              "sv": "Inaktivitet i minuter"
+            },
+            "example": 120
+          },
+          {
+            "name": "occupied",
+            "type": "boolean",
+            "title": {
+              "en": "Occupied",
+              "sv": "Närvaro"
+            },
+            "example": false
+          },
+          {
+            "name": "occupancy_known",
+            "type": "boolean",
+            "title": {
+              "en": "Occupancy known",
+              "sv": "Närvarostatus känd"
+            },
+            "example": true
+          }
+        ],
+        "id": "mode_changed_to"
+      },
+      {
+        "title": {
+          "en": "No activity for a specified duration",
+          "sv": "Ingen aktivitet under angiven tid"
+        },
+        "titleFormatted": {
+          "en": "No activity for [[minutes]] minutes",
+          "sv": "Ingen aktivitet på [[minutes]] minuter"
+        },
+        "args": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes",
+              "sv": "Minuter"
+            },
+            "min": 1,
+            "max": 43200,
+            "step": 1,
+            "placeholder": {
+              "en": "120",
+              "sv": "120"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Home mode",
+              "sv": "Husläge"
+            },
+            "example": "Home"
+          },
+          {
+            "name": "previous_mode",
+            "type": "string",
+            "title": {
+              "en": "Previous home mode",
+              "sv": "Föregående husläge"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "last_activity",
+            "type": "string",
+            "title": {
+              "en": "Last activity (ISO 8601)",
+              "sv": "Senaste aktivitet (ISO 8601)"
+            },
+            "example": "2026-01-01T10:00:00Z"
+          },
+          {
+            "name": "inactivity_minutes",
+            "type": "number",
+            "title": {
+              "en": "Inactivity in minutes",
+              "sv": "Inaktivitet i minuter"
+            },
+            "example": 120
+          },
+          {
+            "name": "occupied",
+            "type": "boolean",
+            "title": {
+              "en": "Occupied",
+              "sv": "Närvaro"
+            },
+            "example": false
+          },
+          {
+            "name": "occupancy_known",
+            "type": "boolean",
+            "title": {
+              "en": "Occupancy known",
+              "sv": "Närvarostatus känd"
+            },
+            "example": true
+          }
+        ],
+        "id": "no_activity"
+      },
+      {
+        "title": {
+          "en": "Occupancy changed",
+          "sv": "Närvaron ändrades"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Home mode",
+              "sv": "Husläge"
+            },
+            "example": "Home"
+          },
+          {
+            "name": "previous_mode",
+            "type": "string",
+            "title": {
+              "en": "Previous home mode",
+              "sv": "Föregående husläge"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "last_activity",
+            "type": "string",
+            "title": {
+              "en": "Last activity (ISO 8601)",
+              "sv": "Senaste aktivitet (ISO 8601)"
+            },
+            "example": "2026-01-01T10:00:00Z"
+          },
+          {
+            "name": "inactivity_minutes",
+            "type": "number",
+            "title": {
+              "en": "Inactivity in minutes",
+              "sv": "Inaktivitet i minuter"
+            },
+            "example": 120
+          },
+          {
+            "name": "occupied",
+            "type": "boolean",
+            "title": {
+              "en": "Occupied",
+              "sv": "Närvaro"
+            },
+            "example": false
+          },
+          {
+            "name": "occupancy_known",
+            "type": "boolean",
+            "title": {
+              "en": "Occupancy known",
+              "sv": "Närvarostatus känd"
+            },
+            "example": true
+          }
+        ],
+        "id": "occupancy_changed"
+      },
+      {
+        "title": {
+          "en": "Occupancy detected",
+          "sv": "Närvaro upptäcktes"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Home mode",
+              "sv": "Husläge"
+            },
+            "example": "Home"
+          },
+          {
+            "name": "previous_mode",
+            "type": "string",
+            "title": {
+              "en": "Previous home mode",
+              "sv": "Föregående husläge"
+            },
+            "example": "Away"
+          },
+          {
+            "name": "last_activity",
+            "type": "string",
+            "title": {
+              "en": "Last activity (ISO 8601)",
+              "sv": "Senaste aktivitet (ISO 8601)"
+            },
+            "example": "2026-01-01T10:00:00Z"
+          },
+          {
+            "name": "inactivity_minutes",
+            "type": "number",
+            "title": {
+              "en": "Inactivity in minutes",
+              "sv": "Inaktivitet i minuter"
+            },
+            "example": 120
+          },
+          {
+            "name": "occupied",
+            "type": "boolean",
+            "title": {
+              "en": "Occupied",
+              "sv": "Närvaro"
+            },
+            "example": false
+          },
+          {
+            "name": "occupancy_known",
+            "type": "boolean",
+            "title": {
+              "en": "Occupancy known",
+              "sv": "Närvarostatus känd"
+            },
+            "example": true
+          }
+        ],
+        "id": "occupancy_detected"
+      }
+    ],
+    "conditions": [
+      {
+        "title": {
+          "en": "Home mode is",
+          "sv": "Husläget är"
+        },
+        "titleFormatted": {
+          "en": "Home mode is [[mode]]",
+          "sv": "Husläget är [[mode]]"
+        },
+        "args": [
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Mode",
+              "sv": "Husläge"
+            },
+            "values": [
+              {
+                "id": "Home",
+                "label": {
+                  "en": "Home",
+                  "sv": "Hemma"
+                }
+              },
+              {
+                "id": "Away",
+                "label": {
+                  "en": "Away",
+                  "sv": "Borta"
+                }
+              },
+              {
+                "id": "Night",
+                "label": {
+                  "en": "Night",
+                  "sv": "Natt"
+                }
+              },
+              {
+                "id": "Vacation",
+                "label": {
+                  "en": "Vacation",
+                  "sv": "Semester"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "mode_is"
+      }
+    ],
+    "actions": [
+      {
+        "title": {
+          "en": "Register activity",
+          "sv": "Registrera aktivitet"
+        },
+        "id": "register_activity"
+      },
+      {
+        "title": {
+          "en": "Set home mode",
+          "sv": "Ställ in husläge"
+        },
+        "titleFormatted": {
+          "en": "Set home mode to [[mode]]",
+          "sv": "Ställ in husläget på [[mode]]"
+        },
+        "args": [
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Mode",
+              "sv": "Husläge"
+            },
+            "values": [
+              {
+                "id": "Home",
+                "label": {
+                  "en": "Home",
+                  "sv": "Hemma"
+                }
+              },
+              {
+                "id": "Away",
+                "label": {
+                  "en": "Away",
+                  "sv": "Borta"
+                }
+              },
+              {
+                "id": "Night",
+                "label": {
+                  "en": "Night",
+                  "sv": "Natt"
+                }
+              },
+              {
+                "id": "Vacation",
+                "label": {
+                  "en": "Vacation",
+                  "sv": "Semester"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_mode"
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Occupancy Sensor",
+        "sv": "Occupancy Sensor"
+      },
+      "class": "sensor",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [],
+      "capabilities": [
+        "current_house_mode",
+        "occupancy_status",
+        "house_mode",
+        "mode_history_home",
+        "mode_history_away",
+        "mode_history_night",
+        "mode_history_vacation"
+      ],
+      "capabilitiesOptions": {
+        "current_house_mode": {
+          "preventInsights": true,
+          "preventTag": true
+        },
+        "mode_history_home": {
+          "preventTag": true
+        },
+        "mode_history_away": {
+          "preventTag": true
+        },
+        "mode_history_night": {
+          "preventTag": true
+        },
+        "mode_history_vacation": {
+          "preventTag": true
+        }
+      },
+      "images": {
+        "small": "/drivers/occupancy/assets/images/small.png",
+        "large": "/drivers/occupancy/assets/images/large.png",
+        "xlarge": "/drivers/occupancy/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "occupancy"
+    }
+  ],
+  "capabilities": {
+    "current_house_mode": {
+      "type": "string",
+      "title": {
+        "en": "Current home mode",
+        "sv": "Aktuellt husläge"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg"
+    },
+    "house_mode": {
+      "type": "enum",
+      "title": {
+        "en": "Set home mode",
+        "sv": "Välj husläge"
+      },
+      "values": [
+        {
+          "id": "Home",
+          "title": {
+            "en": "Home",
+            "sv": "Hemma"
+          }
+        },
+        {
+          "id": "Away",
+          "title": {
+            "en": "Away",
+            "sv": "Borta"
+          }
+        },
+        {
+          "id": "Night",
+          "title": {
+            "en": "Night",
+            "sv": "Natt"
+          }
+        },
+        {
+          "id": "Vacation",
+          "title": {
+            "en": "Vacation",
+            "sv": "Semester"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker"
+    },
+    "last_mode_change": {
+      "type": "string",
+      "title": {
+        "en": "Last mode change",
+        "sv": "Senaste lägesbyte"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null
+    },
+    "mode_control": {
+      "type": "enum",
+      "title": {
+        "en": "Mode control",
+        "sv": "Lägesstyrning"
+      },
+      "values": [
+        {
+          "id": "automatic",
+          "title": {
+            "en": "Automatic",
+            "sv": "Automatik"
+          }
+        },
+        {
+          "id": "manual",
+          "title": {
+            "en": "Manual",
+            "sv": "Manuellt"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": false,
+      "uiComponent": null
+    },
+    "mode_history_away": {
+      "type": "boolean",
+      "title": {
+        "en": "Away mode history",
+        "sv": "Lägeshistorik för Borta"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Home mode changed to Away",
+        "sv": "Husläget ändrades till Borta"
+      },
+      "insightsTitleFalse": {
+        "en": "Home mode changed to Away",
+        "sv": "Husläget ändrades till Borta"
+      }
+    },
+    "mode_history_home": {
+      "type": "boolean",
+      "title": {
+        "en": "Home mode history",
+        "sv": "Lägeshistorik för Hemma"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Home mode changed to Home",
+        "sv": "Husläget ändrades till Hemma"
+      },
+      "insightsTitleFalse": {
+        "en": "Home mode changed to Home",
+        "sv": "Husläget ändrades till Hemma"
+      }
+    },
+    "mode_history_night": {
+      "type": "boolean",
+      "title": {
+        "en": "Night mode history",
+        "sv": "Lägeshistorik för Natt"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Home mode changed to Night",
+        "sv": "Husläget ändrades till Natt"
+      },
+      "insightsTitleFalse": {
+        "en": "Home mode changed to Night",
+        "sv": "Husläget ändrades till Natt"
+      }
+    },
+    "mode_history_vacation": {
+      "type": "boolean",
+      "title": {
+        "en": "Vacation mode history",
+        "sv": "Lägeshistorik för Semester"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Home mode changed to Vacation",
+        "sv": "Husläget ändrades till Semester"
+      },
+      "insightsTitleFalse": {
+        "en": "Home mode changed to Vacation",
+        "sv": "Husläget ändrades till Semester"
+      }
+    },
+    "occupancy_history": {
+      "type": "boolean",
+      "title": {
+        "en": "Occupancy history",
+        "sv": "Närvarohistorik"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": null,
+      "insights": false
+    },
+    "occupancy_status": {
+      "type": "enum",
+      "title": {
+        "en": "Occupancy",
+        "sv": "Närvaro"
+      },
+      "values": [
+        {
+          "id": "occupied",
+          "title": {
+            "en": "Occupied",
+            "sv": "Närvaro"
+          }
+        },
+        {
+          "id": "unoccupied",
+          "title": {
+            "en": "Unoccupied",
+            "sv": "Ingen närvaro"
+          }
+        },
+        {
+          "id": "unknown",
+          "title": {
+            "en": "Unknown",
+            "sv": "Okänd"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/occupancy.svg"
+    }
+  }
+}

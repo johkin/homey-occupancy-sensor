@@ -1,0 +1,83 @@
+{
+  "title": {
+    "en": "No activity for a specified duration",
+    "sv": "Ingen aktivitet under angiven tid"
+  },
+  "titleFormatted": {
+    "en": "No activity for [[minutes]] minutes",
+    "sv": "Ingen aktivitet på [[minutes]] minuter"
+  },
+  "args": [
+    {
+      "name": "minutes",
+      "type": "number",
+      "title": {
+        "en": "Minutes",
+        "sv": "Minuter"
+      },
+      "min": 1,
+      "max": 43200,
+      "step": 1,
+      "placeholder": {
+        "en": "120",
+        "sv": "120"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "mode",
+      "type": "string",
+      "title": {
+        "en": "Home mode",
+        "sv": "Husläge"
+      },
+      "example": "Home"
+    },
+    {
+      "name": "previous_mode",
+      "type": "string",
+      "title": {
+        "en": "Previous home mode",
+        "sv": "Föregående husläge"
+      },
+      "example": "Away"
+    },
+    {
+      "name": "last_activity",
+      "type": "string",
+      "title": {
+        "en": "Last activity (ISO 8601)",
+        "sv": "Senaste aktivitet (ISO 8601)"
+      },
+      "example": "2026-01-01T10:00:00Z"
+    },
+    {
+      "name": "inactivity_minutes",
+      "type": "number",
+      "title": {
+        "en": "Inactivity in minutes",
+        "sv": "Inaktivitet i minuter"
+      },
+      "example": 120
+    },
+    {
+      "name": "occupied",
+      "type": "boolean",
+      "title": {
+        "en": "Occupied",
+        "sv": "Närvaro"
+      },
+      "example": false
+    },
+    {
+      "name": "occupancy_known",
+      "type": "boolean",
+      "title": {
+        "en": "Occupancy known",
+        "sv": "Närvarostatus känd"
+      },
+      "example": true
+    }
+  ]
+}

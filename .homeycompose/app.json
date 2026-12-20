@@ -1,0 +1,49 @@
+{
+  "id": "com.bitflipping.occupancy",
+  "version": "0.1.0",
+  "compatibility": ">=12.9.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Occupancy Sensor",
+    "sv": "Occupancy Sensor"
+  },
+  "description": {
+    "en": "Manage home modes using activity in selected zones.",
+    "sv": "Styr huslägen med aktivitet i valda zoner."
+  },
+  "category": [
+    "tools"
+  ],
+  "brandColor": "#155E75",
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Johan Kindgren"
+  },
+  "source": "https://github.com/johkin/homey-occupancy-sensor",
+  "support": "https://github.com/johkin/homey-occupancy-sensor/issues",
+  "bugs": {
+    "url": "https://github.com/johkin/homey-occupancy-sensor/issues"
+  },
+  "tags": {
+    "en": [
+      "occupancy",
+      "zone activity",
+      "home mode"
+    ],
+    "sv": [
+      "närvaro",
+      "zonaktivitet",
+      "husläge"
+    ]
+  }
+}

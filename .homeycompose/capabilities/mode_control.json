@@ -1,0 +1,26 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Mode control",
+    "sv": "Lägesstyrning"
+  },
+  "values": [
+    {
+      "id": "automatic",
+      "title": {
+        "en": "Automatic",
+        "sv": "Automatik"
+      }
+    },
+    {
+      "id": "manual",
+      "title": {
+        "en": "Manual",
+        "sv": "Manuellt"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": false,
+  "uiComponent": null
+}

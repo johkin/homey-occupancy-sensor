@@ -1,0 +1,1 @@
+Använd aktiviteten i utvalda Homey-zoner för att följa närvaron och växla mellan Home, Away, Night och Vacation. Välj zoner och tidsgränser i appinställningarna. Använd Flow-korten för att reagera på ändringar, registrera aktivitet eller välja ett husläge manuellt.
